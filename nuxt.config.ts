@@ -1,6 +1,3 @@
-// Set by Cloudflare Pages builds. Every other build targets the "ez-kits" Worker.
-const isCloudflarePages = !!process.env.CF_PAGES;
-
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
 	modules: [
@@ -34,19 +31,17 @@ export default defineNuxtConfig({
 	nitro: {
 		// explicit: nuxt-og-image doesn't see the preset Nitro auto-detects in CI,
 		// so it asks for the native takumi renderer instead of the wasm one
-		preset: isCloudflarePages ? "cloudflare-pages" : "cloudflare-module",
+		preset: "cloudflare-module",
 		cloudflare: {
 			nodeCompat: true,
 			// generates the config that `wrangler deploy` reads
-			deployConfig: !isCloudflarePages,
-			wrangler: isCloudflarePages
-				? undefined
-				: {
-						name: "ez-kits",
-						workers_dev: true,
-						// required by `wrangler preview`, which builds pull requests
-						previews: {},
-					},
+			deployConfig: true,
+			wrangler: {
+				name: "ez-kits",
+				workers_dev: true,
+				// required by `wrangler preview`, which builds pull requests
+				previews: {},
+			},
 		},
 	},
 	routeRules: {
