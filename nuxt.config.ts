@@ -9,29 +9,19 @@ export default defineNuxtConfig({
 		"@nuxtjs/mdc",
 		"nuxt-og-image",
 	],
-	hooks: {
-		// shortcut: @nuxt/ui 3.0.1 generates a ui.d.ts Vue's SFC compiler can't parse, drop once @nuxt/ui is upgraded
-		ready(nuxt) {
-			const script = nuxt.options.vite.vue?.script;
-			if (script?.globalTypeFiles) {
-				script.globalTypeFiles = (script.globalTypeFiles as string[]).filter(
-					(file) => !file.endsWith("/types/ui.d.ts"),
-				);
-			}
-		},
-	},
 	css: ["~/assets/css/main.css"],
 	compatibilityDate: "2024-11-01",
 	devtools: { enabled: true },
-	future: {
-		compatibilityVersion: 4,
-	},
 	experimental: {
 		typedPages: true,
 	},
 	components: {
-		global: true,
-		dirs: ["~/components/prose", "~/components/mdc", "~/components"],
+		// only these are resolved by name, at runtime, by MDCRenderer
+		dirs: [
+			{ path: "~/components/prose", global: true },
+			{ path: "~/components/mdc", global: true },
+			"~/components",
+		],
 	},
 	mdc: {
 		headings: {
@@ -39,7 +29,8 @@ export default defineNuxtConfig({
 		},
 	},
 	routeRules: {
-		"/**/docs/**": {
+		// not "/**/docs/**": a mid-path ** matches nothing on the server but everything on the client
+		"/*/*/docs/**": {
 			isr: 3600,
 		},
 	},

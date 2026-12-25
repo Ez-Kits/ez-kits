@@ -15,8 +15,9 @@ const isMac = useIsMac();
 const modifier = isMac ? "meta" : "ctrl";
 
 defineShortcuts({
-	[isMac ? "command_k" : "ctrl_k"]: () => {
-		openCommandPalette();
+	[isMac ? "command_k" : "ctrl_k"]: {
+		usingInput: true,
+		handler: openCommandPalette,
 	},
 });
 
@@ -92,7 +93,8 @@ const groups = computed(() => {
 		size="xl"
 		placeholder="Search"
 		class="w-full"
-		@focus="openCommandPalette"
+		@click="openCommandPalette"
+		@keydown.enter="openCommandPalette"
 	>
 		<template #trailing>
 			<span

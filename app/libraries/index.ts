@@ -16,7 +16,7 @@ export function getLibraryBranch(name: LibraryName, version: string) {
 	const branch = library.versions.find((v) => v.name === version)?.branch;
 	if (!branch) {
 		throw new Error(
-			`Branch not found for library ${name} and version ${version}`
+			`Branch not found for library ${name} and version ${version}`,
 		);
 	}
 
@@ -28,7 +28,10 @@ export function getLibraryLatestVersionIndexUrl(name: LibraryName) {
 	const latestVersion =
 		library.versions.find((v) => v.isLatest) ?? library.versions[0];
 	if (!latestVersion) {
-		throw new Error(`Latest version not found for library ${name}`);
+		throw createError({
+			status: 404,
+			statusText: `Latest version not found for library ${name}`,
+		});
 	}
 
 	return `/${name}/${latestVersion.name}`;
@@ -37,12 +40,12 @@ export function getLibraryLatestVersionIndexUrl(name: LibraryName) {
 export function getGithubDocsFileUrl(
 	name: LibraryName,
 	version: string,
-	path: string
+	path: string,
 ) {
 	const repository = getLibraryRepository(name);
 	const url = new URL(
 		`${repository}/${getLibraryBranch(name, version)}/docs/${path}`,
-		"https://raw.githubusercontent.com/"
+		"https://raw.githubusercontent.com/",
 	);
 	return url.toString();
 }
@@ -50,7 +53,7 @@ export function getGithubDocsFileUrl(
 export async function getGithubDocsFileContent(
 	name: LibraryName,
 	version: string,
-	path: string
+	path: string,
 ) {
 	const url = getGithubDocsFileUrl(name, version, path);
 	const response = await fetch(url);
@@ -65,12 +68,12 @@ export async function getGithubDocsFileContent(
 export async function getFrameworkConfig(
 	name: LibraryName,
 	framework: Framework,
-	version: string
+	version: string,
 ) {
 	const content = await getGithubDocsFileContent(
 		name,
 		version,
-		`${framework}/config.json`
+		`${framework}/config.json`,
 	);
 	const config = frameworkConfigSchema.parse(JSON.parse(content));
 	return config;

@@ -50,10 +50,9 @@ useHead({
 		},
 	],
 });
-defineOgImageComponent("NuxtSeo", {
+defineOgImage("NuxtSeo.takumi", {
 	title,
 	description,
-	siteName: computed(() => library.value.name),
 	colorMode: "dark",
 });
 useSeoMeta({

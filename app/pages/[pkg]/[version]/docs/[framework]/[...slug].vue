@@ -6,21 +6,15 @@ const route = useRoute("pkg-version-docs-framework-slug");
 const library = computed(() => getLibrary(route.params.pkg as LibraryName));
 
 const { data, status } = await useAsyncData(
-	"doc-content",
+	// per-doc key: a shared key would reuse the outgoing page's handler and its route
+	() =>
+		`doc-content-${route.params.pkg}-${route.params.version}-${route.params.framework}-${route.params.slug?.join("/")}`,
 	async () => {
 		return getGithubDocsFileContent(
 			route.params.pkg as LibraryName,
 			route.params.version,
 			`${route.params.framework}/${route.params.slug?.join("/")}.md`
 		);
-	},
-	{
-		watch: [
-			() => route.params.pkg,
-			() => route.params.version,
-			() => route.params.framework,
-			() => route.params.slug,
-		],
 	}
 );
 
@@ -67,10 +61,9 @@ useHead({
 		},
 	],
 });
-defineOgImageComponent("NuxtSeo", {
+defineOgImage("NuxtSeo.takumi", {
 	title: computed(() => parseResult.value?.data.title),
 	description,
-	siteName: computed(() => library.value.name),
 	colorMode: "dark",
 });
 useSeoMeta({

@@ -150,13 +150,13 @@ const mergedCollapsed = computed(() => {
 							:icon="currentFrameworkIcon"
 							:items="frameworkOptions"
 							class="flex-2/3"
-							@update:model-value="currentFramework = $event"
+							@update:model-value="currentFramework = $event as typeof currentFramework"
 						/>
 						<USelect
 							:model-value="currentVersion as undefined"
 							:items="versionOptions"
 							class="flex-1/3"
-							@update:model-value="currentVersion = $event"
+							@update:model-value="currentVersion = $event as typeof currentVersion"
 						/>
 					</div>
 				</ClientOnly>
