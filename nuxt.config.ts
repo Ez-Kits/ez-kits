@@ -44,6 +44,8 @@ export default defineNuxtConfig({
 				: {
 						name: "ez-kits",
 						workers_dev: true,
+						// required by `wrangler preview`, which builds pull requests
+						previews: {},
 					},
 		},
 	},
