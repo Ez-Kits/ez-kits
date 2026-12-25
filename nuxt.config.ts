@@ -28,6 +28,22 @@ export default defineNuxtConfig({
 			anchorLinks: true,
 		},
 	},
+	nitro: {
+		// explicit: nuxt-og-image doesn't see the preset Nitro auto-detects in CI,
+		// so it asks for the native takumi renderer instead of the wasm one
+		preset: "cloudflare-module",
+		cloudflare: {
+			nodeCompat: true,
+			// generates the config that `wrangler deploy` reads
+			deployConfig: true,
+			wrangler: {
+				name: "ez-kits",
+				workers_dev: true,
+				// required by `wrangler preview`, which builds pull requests
+				previews: {},
+			},
+		},
+	},
 	routeRules: {
 		// not "/**/docs/**": a mid-path ** matches nothing on the server but everything on the client
 		"/*/*/docs/**": {
