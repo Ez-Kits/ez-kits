@@ -19,6 +19,8 @@ export interface Tools {
   open(tab: string): Promise<void>;
   /** Presses a button by its text. */
   click(button: string): Promise<void>;
+  /** Presses a button that reloads the demo, and waits for the new page. */
+  reload(button: string): Promise<void>;
   /** The lines in one of the demo's lists. */
   rows(list: string): Locator;
   /** Presses keys, after a click on an empty place if nothing has the focus. */
@@ -125,6 +127,15 @@ async function check(demo: string): Promise<string | undefined> {
         await page.keyboard.press(keys);
       },
       click: (name) => frame.getByRole("button", { name, exact: true }).click(),
+      async reload(name) {
+        await frame.evaluate(() => {
+          document.documentElement.dataset.old = "true";
+        });
+        await frame.getByRole("button", { name, exact: true }).click();
+        await frame.waitForFunction(
+          () => !document.documentElement.dataset.old && (document.body?.dataset.ready ?? document.body?.dataset.failed),
+        );
+      },
       rows: (title) =>
         frame
           .locator(".pane", { has: frame.getByRole("heading", { name: title, exact: true }) })
