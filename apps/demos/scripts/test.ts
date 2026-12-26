@@ -11,6 +11,7 @@ import { extname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium, type Frame, type Locator, type Page } from "playwright-core";
 import { libraries } from "../../site/libraries.ts";
+import { docsFolder } from "../../site/scripts/docs-folder.ts";
 
 export interface Tools {
   page: Page;
@@ -76,9 +77,7 @@ const run = (demo: string) =>
 
 async function check(demo: string): Promise<string | undefined> {
   const [slug, , ...rest] = demo.split("/");
-  const source = libraries.find((library) => library.slug === slug)!.source;
-  const folder =
-    source.type === "path" ? join(site, "../..", source.path) : join(site, ".cache", slug!, source.path);
+  const folder = docsFolder(libraries.find((library) => library.slug === slug)!);
   const file = join(folder, "demos", rest.join("/"), "test.ts");
   if (!existsSync(file)) return `has no ${relative(folder, file)}`;
   const context = await browser.newContext();

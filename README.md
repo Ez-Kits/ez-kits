@@ -30,6 +30,23 @@ pnpm test:demos  # uses every live demo in Chrome. Run pnpm build first
 2. It checks them, and stops the build at any problem, with the file and line.
 3. It writes one page for each framework, a home page for the library, a plain Markdown copy for agents, `llms.txt`, and redirects from the old addresses.
 
+## Docs in the library's own repository
+
+The docs of a library live in its repository, in `docs/`, next to the code they describe. Two workflows here do the work, and a library calls them:
+
+- `check-library-docs.yml` runs on the library's pull requests. It builds this site with the docs of the pull request, and tries the live demos with its packages.
+- `publish-library-docs.yml` runs after a release. It copies `docs/` to a branch named after the major version, such as `docs/2`, and starts a build of ez-kits.org. Run the library's Docs workflow by hand to publish a change of the docs without a release.
+
+Each library needs the secret `EZ_KITS_DEPLOY_HOOK`: the address of a deploy hook for `main`, from the Worker's settings in Cloudflare (Builds, Deploy Hooks).
+
+To see docs that you are writing in a checkout of the library next to this one:
+
+```bash
+EZ_DOCS=hot-keys=../hot-keys/docs pnpm dev
+```
+
+The live site runs the demos with the newest release of the major version that the docs describe. Elsewhere, the lockfile decides.
+
 ## Search engines and social apps
 
 `apps/site/seo.ts` holds the share tags and the structured data of every page. The build writes the sitemap, `robots.txt`, `_headers` and one share image per page, and stops when a page misses one of them.

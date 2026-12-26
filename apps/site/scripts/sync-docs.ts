@@ -18,9 +18,10 @@ import {
   pageSections,
   renderPage,
 } from "@ez-kits/docs-kit";
-import { type DocsSource, type Library, libraries } from "../libraries.ts";
+import { type Library, libraries } from "../libraries.ts";
 import { type Card, docsSeo, librarySeo, libraryTitle, siteSeo } from "../seo.ts";
 import { ownName, siteDescription, siteUrl } from "../site.ts";
+import { cloneFolder, docsFolder } from "./docs-folder.ts";
 import { createHighlighter, highlightSnippets } from "./highlight-snippets.ts";
 
 const site = fileURLToPath(new URL("..", import.meta.url));
@@ -32,24 +33,25 @@ async function write(path: string, text: string) {
   await writeFile(path, text);
 }
 
-async function fetchDocs(slug: string, source: DocsSource): Promise<string> {
-  if (source.type === "path") return join(root, source.path);
-  const dir = join(site, ".cache", slug);
-  await rm(dir, { recursive: true, force: true });
-  await run("git", [
-    ...["clone", "--quiet", "--depth", "1"],
-    ...["--branch", source.branch, "--", source.repository, dir],
-  ]);
-  return join(dir, source.path);
+async function fetchDocs(library: Library): Promise<string> {
+  const clone = cloneFolder(library);
+  if (clone && library.source.type === "git") {
+    await rm(clone, { recursive: true, force: true });
+    await run("git", [
+      ...["clone", "--quiet", "--depth", "1"],
+      ...["--branch", library.source.branch, "--", library.source.repository, clone],
+    ]);
+  }
+  return docsFolder(library);
 }
 
-async function readLibrary({ slug, source }: Library): Promise<Docs> {
-  const dir = await fetchDocs(slug, source);
+async function readLibrary(library: Library): Promise<Docs> {
+  const dir = await fetchDocs(library);
   const problems = await checkDocs(dir);
   const { docs } = await loadDocs(dir);
   if (!docs || problems.length > 0)
     throw new Error(
-      `The ${slug} docs have problems:\n${problems
+      `The ${library.slug} docs have problems:\n${problems
         .map(({ file, line, message }) => `  ${file}:${line}  ${message}`)
         .join("\n")}`,
     );

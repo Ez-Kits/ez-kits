@@ -6,7 +6,7 @@
   "engines": { "node": ">=24.22" },
   "scripts": {
     "dev": "pnpm --filter @ez-kits/site dev",
-    "build": "pnpm --filter @ez-kits/site build",
+    "build": "node apps/demos/scripts/use-packages.ts released && pnpm --filter @ez-kits/site build",
     "preview": "wrangler dev",
     "check": "pnpm docs:check && pnpm typecheck && pnpm test",
     "docs:check": "ez-docs check drafts/hot-keys/docs && ez-docs check drafts/scrollbar/docs && ez-docs check drafts/sync/docs",

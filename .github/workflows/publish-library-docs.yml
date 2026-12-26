@@ -1,0 +1,51 @@
+# A library calls this from its own repository after a release. It copies the docs folder to the
+# branch that the site reads, such as docs/2 for version 2, and starts a build of ez-kits.org.
+name: Publish library docs
+
+on:
+  workflow_call:
+    inputs:
+      branch:
+        description: docs/ and the major version, for example docs/2.
+        type: string
+        required: true
+    secrets:
+      deploy-hook:
+        description: The address that starts a build of the site.
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-docs-${{ inputs.branch }}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The branch holds only the docs folder, so nobody has to merge anything into it.
+      - name: Copy the docs to ${{ inputs.branch }}
+        env:
+          BRANCH: ${{ inputs.branch }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          docs=$(git rev-parse HEAD:docs)
+          tree=$(printf '040000 tree %s\tdocs\n' "$docs" | git mktree)
+          parent=
+          if git ls-remote --exit-code --heads origin "refs/heads/$BRANCH" > /dev/null; then
+            git fetch --quiet --depth 1 origin "refs/heads/$BRANCH"
+            parent=$(git rev-parse FETCH_HEAD)
+            if [ "$(git rev-parse "$parent^{tree}")" = "$tree" ]; then
+              echo "$BRANCH already has these docs."
+              exit 0
+            fi
+          fi
+          commit=$(git commit-tree "$tree" ${parent:+-p "$parent"} -m "Docs from $GITHUB_REF_NAME ($GITHUB_SHA)")
+          git push origin "$commit:refs/heads/$BRANCH"
+      - name: Build ez-kits.org
+        env:
+          DEPLOY_HOOK: ${{ secrets.deploy-hook }}
+        run: curl --fail --silent --show-error --retry 3 -X POST "$DEPLOY_HOOK" > /dev/null

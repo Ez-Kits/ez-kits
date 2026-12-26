@@ -14,6 +14,7 @@ import vue from "@vitejs/plugin-vue";
 import { hasDemo, loadDocs } from "@ez-kits/docs-kit";
 import { build, type Plugin } from "vite";
 import { libraries } from "../../site/libraries.ts";
+import { docsFolder } from "../../site/scripts/docs-folder.ts";
 import { type DemoPage, publicPath, writePage } from "./write-pages.ts";
 
 const home = fileURLToPath(new URL("..", import.meta.url));
@@ -25,11 +26,10 @@ const pages: DemoPage[] = [];
 const standIns = new Map<string, string>();
 
 for (const library of libraries) {
-  const { slug, source } = library;
+  const { slug } = library;
   if (chosen.length > 0 && !chosen.includes(slug)) continue;
   // pnpm sync has already fetched and checked the docs.
-  const folder =
-    source.type === "path" ? join(home, "../..", source.path) : join(site, ".cache", slug, source.path);
+  const folder = docsFolder(library);
   const { docs } = await loadDocs(folder);
   if (!docs) throw new Error(`Cannot read the docs of ${slug}.`);
   const out = join(home, "libraries", slug, "generated");
