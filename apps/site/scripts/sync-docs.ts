@@ -15,12 +15,13 @@ import {
   frameworkNames,
   hasDemo,
   loadDocs,
+  pageSections,
   renderPage,
 } from "@ez-kits/docs-kit";
 import { type DocsSource, type Library, libraries } from "../libraries.ts";
 import { type Card, docsSeo, librarySeo, libraryTitle, siteSeo } from "../seo.ts";
 import { ownName, siteDescription, siteUrl } from "../site.ts";
-import { highlightSnippets } from "./highlight-snippets.ts";
+import { createHighlighter, highlightSnippets } from "./highlight-snippets.ts";
 
 const site = fileURLToPath(new URL("..", import.meta.url));
 const root = join(site, "../..");
@@ -100,6 +101,23 @@ library: ${slug}
 `;
 }
 
+/**
+ * The files that a reader writes to set the library up, for its home page. They
+ * come from the installation page, or from the quick start if that has none.
+ */
+function setupFiles({ pages }: Docs, framework: Framework) {
+  for (const path of ["getting-started/installation", "getting-started/quick-start"]) {
+    const page = pages.get(path);
+    if (!page?.frameworks.includes(framework)) continue;
+    const files = pageSections(page, framework)
+      .flatMap(({ blocks }) => blocks)
+      // A file that comes up again is another way to do it, or a later step.
+      .filter(({ file }, index, all) => file && all.findIndex((other) => other.file === file) === index)
+      .map(({ file, code, language }) => ({ name: file!, code, html: highlight(code, language) }));
+    if (files.length > 0) return { page: path, files };
+  }
+}
+
 function agentPage(
   page: DocsPage,
   slug: string,
@@ -115,6 +133,8 @@ function agentPage(
 const index = [`# Ez Kits\n\n> ${siteDescription}\n`];
 const summary: Record<string, object> = {};
 const homes: object[] = [];
+const highlight = await createHighlighter();
+const setups: Record<string, object> = {};
 const redirects: [string, string][] = [];
 const { card, head } = siteSeo();
 const cards: Card[] = [card];
@@ -154,6 +174,10 @@ for (const library of libraries) {
     start: config.sidebar[0]!.pages[0],
     highlights: config.home.highlights,
   });
+
+  setups[slug] = Object.fromEntries(
+    config.frameworks.map((framework) => [framework, setupFiles(docs, framework)]),
+  );
 
   // With one framework there is nothing to choose, so the pages do not name it.
   const only = config.frameworks.length === 1;
@@ -219,11 +243,12 @@ const generated = join(site, "generated");
 await write(join(site, "public/llms.txt"), index.join("\n"));
 await write(join(generated, "libraries.json"), JSON.stringify(summary));
 await write(join(generated, "homes.json"), JSON.stringify(homes));
+await write(join(generated, "setups.json"), JSON.stringify(setups));
 await write(join(generated, "heads.json"), JSON.stringify(heads));
 await write(join(generated, "cards.json"), JSON.stringify(cards));
 await write(join(generated, "redirects.json"), JSON.stringify(redirects));
 await write(
   join(generated, "snippets.json"),
-  JSON.stringify(await highlightSnippets()),
+  JSON.stringify(highlightSnippets(highlight)),
 );
 console.log(`Synced ${libraries.length} library, ${redirects.length} redirects.`);

@@ -2,9 +2,13 @@
 import { type Framework, frameworkNames } from "@ez-kits/docs-kit/schema";
 import { type Component, computed, onMounted, ref, watch } from "vue";
 import CopyButton from "@/components/CopyButton.vue";
+import HotKeysFeatures from "@/components/HotKeysFeatures.vue";
 import HotKeysScene from "@/components/HotKeysScene.vue";
+import LibrarySetup from "@/components/LibrarySetup.vue";
+import ScrollbarFeatures from "@/components/ScrollbarFeatures.vue";
 import ScrollbarScene from "@/components/ScrollbarScene.vue";
 import SiteHeader from "@/components/SiteHeader.vue";
+import SyncFeatures from "@/components/SyncFeatures.vue";
 import SyncScene from "@/components/SyncScene.vue";
 import homes from "@/generated/homes.json";
 import { ownName } from "@/site";
@@ -13,10 +17,10 @@ const props = defineProps<{ slug: string }>();
 const library = homes.find(({ slug }) => slug === props.slug)!;
 const frameworks = library.frameworks as Framework[];
 /** A library without a demo here still gets the rest of the page. */
-const scenes: Record<string, { is: Component; class: string }> = {
-  "hot-keys": { is: HotKeysScene, class: "" },
-  scrollbar: { is: ScrollbarScene, class: "grid items-center gap-x-[clamp(32px,6vw,88px)] gap-y-10 md:grid-cols-[1fr_2.4fr]" },
-  sync: { is: SyncScene, class: "" },
+const scenes: Record<string, { is: Component; features: Component; class: string }> = {
+  "hot-keys": { is: HotKeysScene, features: HotKeysFeatures, class: "" },
+  scrollbar: { is: ScrollbarScene, features: ScrollbarFeatures, class: "grid items-center gap-x-[clamp(32px,6vw,88px)] gap-y-10 md:grid-cols-[1fr_2.4fr]" },
+  sync: { is: SyncScene, features: SyncFeatures, class: "" },
 };
 const scene = scenes[library.slug];
 
@@ -64,23 +68,26 @@ onMounted(() => {
       <section v-if="scene" aria-label="Demo" :class="scene.class">
         <component :is="scene.is" v-model:framework="framework" bare />
       </section>
-      <section class="grid gap-x-16 gap-y-8 pt-[clamp(90px,11vw,160px)] md:grid-cols-[1fr_1.6fr]">
-        <h2 class="title self-start text-[clamp(34px,4vw,54px)] leading-tight">What it does</h2>
-        <ul>
-          <li v-for="item in library.highlights" :key="item.page" class="border-b border-line first:border-t">
-            <a :href="`${base}/${item.page}`" class="group plain grid gap-x-8 gap-y-1 py-6 md:grid-cols-[1fr_1.3fr]">
+      <component :is="scene.features" v-if="scene" :base="base" />
+      <LibrarySetup :slug="library.slug" :framework="framework" :base="base" />
+      <section class="feature">
+        <h2 class="title text-[clamp(34px,4.4vw,60px)] leading-[1.02]">{{ scene ? "And there is more" : "What it does" }}</h2>
+        <ul class="mt-8 grid gap-x-[clamp(32px,6vw,88px)] md:grid-cols-2">
+          <li v-for="item in library.highlights" :key="item.title" class="border-t border-line">
+            <a :href="`${base}/${item.page}`" class="group plain block h-full py-6">
               <h3 class="text-[22px] leading-snug font-[650] underline decoration-transparent underline-offset-4 group-hover:decoration-green">{{ item.title }}</h3>
-              <p class="text-soft">{{ item.text }}</p>
+              <p class="mt-1 max-w-[48ch] text-soft">{{ item.text }}</p>
             </a>
           </li>
         </ul>
       </section>
-      <section class="flex flex-wrap items-center justify-between gap-x-12 gap-y-6 pt-[clamp(80px,9vw,130px)]">
-        <p class="text-lg">Version {{ library.status }}. MIT license.</p>
-        <div class="flex flex-wrap gap-2.5">
-          <a :href="`${base}/${library.start}`" class="pill pill-quiet">Read the docs</a>
-          <a :href="library.repository" class="pill pill-quiet">GitHub</a>
-          <a :href="`https://www.npmjs.com/package/${library.package.replace('{framework}', framework)}`" class="pill pill-quiet">npm</a>
+      <section class="feature">
+        <h2 class="title text-[clamp(44px,7.4vw,104px)] leading-[.96] text-balance">Try {{ ownName(library.name) }}</h2>
+        <div class="mt-8 flex flex-wrap items-center gap-2.5">
+          <a :href="`${base}/${library.start}`" class="pill min-h-14 bg-bolt px-8 text-lg text-on-bolt hover:text-on-bolt">Get started</a>
+          <a :href="library.repository" class="pill pill-quiet min-h-14">GitHub</a>
+          <a :href="`https://www.npmjs.com/package/${library.package.replace('{framework}', framework)}`" class="pill pill-quiet min-h-14">npm</a>
+          <p class="ml-2 text-soft">Version {{ library.status }}. MIT license.</p>
         </div>
       </section>
     </main>

@@ -5,24 +5,34 @@
     "headline": "A SQL database in the browser that syncs",
     "highlights": [
       {
-        "title": "Works offline",
-        "text": "Reads and writes go to a local database, so nothing waits for the network.",
-        "page": "getting-started/introduction"
-      },
-      {
-        "title": "Your own backend",
-        "text": "Sync with Firestore, Realtime Database, Durable Objects or your own server.",
-        "page": "backends/custom"
-      },
-      {
-        "title": "Conflicts, your way",
-        "text": "Choose what happens when local and remote edits meet.",
-        "page": "guides/conflict-resolution"
-      },
-      {
         "title": "Live queries in React",
-        "text": "Show data that updates by itself when the database changes.",
+        "text": "A hook that runs your query again when the data changes, in every tab.",
         "page": "guides/react"
+      },
+      {
+        "title": "All or nothing",
+        "text": "Change several tables in one transaction, and sync them together.",
+        "page": "guides/collections-and-writes"
+      },
+      {
+        "title": "Rows before the rest",
+        "text": "Show the first rows of a large download while the others are on their way.",
+        "page": "guides/syncing"
+      },
+      {
+        "title": "Your tables, your migrations",
+        "text": "Create tables with plain SQL, and change them in later versions.",
+        "page": "guides/database-schema"
+      },
+      {
+        "title": "Tests without a browser",
+        "text": "Run the same client in Node.js, with a database in memory.",
+        "page": "guides/node-and-tests"
+      },
+      {
+        "title": "Replace any part",
+        "text": "Write your own backend, ORM or database engine, with a guide for each.",
+        "page": "extending/overview"
       }
     ]
   },

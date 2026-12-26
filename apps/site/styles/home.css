@@ -343,3 +343,178 @@
   border-color: var(--bolt);
   box-shadow: 0 0 70px color-mix(in srgb, var(--halo) 60%, transparent);
 }
+
+/* A library's own page: one large demo for each thing it does. */
+.feature {
+  padding-top: clamp(110px, 13vw, 190px);
+}
+.cap.mid {
+  display: inline-block;
+  width: auto;
+  min-width: clamp(84px, 8vw, 104px);
+  height: clamp(76px, 7.4vw, 92px);
+  padding: 10px 26px 0 16px;
+  border-radius: 14px;
+  box-shadow: 0 9px 0 var(--metal-edge), 0 22px 30px rgb(0 0 0 / 0.35), inset 0 2px 0 rgb(255 255 255 / 0.5);
+  font-size: clamp(21px, 2vw, 26px);
+}
+.cap.mid:active,
+.caps:active .cap {
+  transform: translateY(6px) skewX(-9deg);
+}
+.cap.mid:active,
+.cap.charged {
+  background: var(--charge);
+  box-shadow: 0 9px 0 var(--charge-edge), 0 0 60px var(--halo), inset 0 2px 0 rgb(255 255 255 / 0.6);
+  color: var(--on-bolt);
+}
+.caps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 14px;
+  padding: 0 0 9px 8px;
+  text-align: left;
+}
+.bolt-mark {
+  position: absolute;
+  inset: 5% 4% 5% auto;
+  height: 90%;
+  opacity: 0.13;
+}
+.bolt-mark.lit {
+  opacity: 1;
+  filter: drop-shadow(0 0 34px var(--halo));
+  animation: flash-in 0.4s ease-out;
+}
+@media (hover: none) {
+  .keyboard-only {
+    display: none;
+  }
+}
+
+.scope {
+  position: relative;
+  min-height: clamp(300px, 31vw, 400px);
+  padding: clamp(20px, 2.4vw, 32px);
+  padding-bottom: 60px;
+  overflow: hidden;
+  cursor: pointer;
+}
+.scope-says {
+  position: relative;
+  color: var(--soft);
+}
+.scope kbd {
+  margin-right: 4px;
+  color: var(--ink);
+  font: 600 1em var(--font-mono);
+}
+.star-dot {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 16px var(--ink);
+  animation: star 0.5s ease-out;
+}
+.field {
+  display: block;
+  width: 100%;
+  height: 54px;
+  margin-top: 6px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--glass);
+  color: var(--ink);
+}
+.field::placeholder {
+  color: var(--soft);
+}
+/* A body on its way around the planet. */
+.orbit {
+  position: relative;
+  height: 150px;
+}
+.orbit-line {
+  position: absolute;
+  inset: 28px -12% auto;
+  aspect-ratio: 1;
+  border-top: 2px solid var(--lit-2);
+  border-radius: 50%;
+  mask-image: linear-gradient(90deg, transparent, #000 25% 75%, transparent);
+}
+.orbit-ball {
+  position: absolute;
+  top: calc(12px + 132px * pow(var(--at) * 2 - 1, 2));
+  left: calc(2% + 85% * var(--at));
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--charge);
+  box-shadow: 0 0 44px var(--halo);
+  transition: top 0.11s linear, left 0.11s linear;
+}
+
+.wide-sky {
+  position: relative;
+  width: 2300px;
+  height: 1250px;
+  background: var(--galaxy) 0 0 / 100% auto var(--ground);
+  background-blend-mode: var(--galaxy-blend);
+}
+.wide-sky span {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 52px;
+}
+.slot {
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.strip {
+  display: flex;
+  gap: 0.5em;
+  margin: 24px calc(50% - 50vw) 0;
+  padding: 0.1em max(18px, calc(50vw - 612px)) 0.2em;
+  overflow-x: auto;
+  font-size: clamp(84px, 14vw, 200px);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.strip span {
+  padding-right: 0.12em;
+  background: linear-gradient(100deg, var(--lit-1) 30%, var(--lit-2));
+  background-clip: text;
+  color: transparent;
+}
+.state-bar > div {
+  background: var(--metal);
+  transition: background 0.15s;
+}
+.state-bar[data-is-hovering-thumb] > div {
+  background: linear-gradient(var(--green), var(--leaf));
+}
+.state-bar[data-is-dragging-thumb] > div {
+  background: var(--charge);
+  box-shadow: 0 0 30px var(--halo);
+}
+.state-bar:not([data-is-scrollable]) {
+  visibility: hidden;
+}
+
+.choice {
+  padding: 16px 20px;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  text-align: left;
+}
+.choice:hover {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.choice[aria-pressed="true"] {
+  border-color: var(--bolt);
+  background: color-mix(in srgb, var(--ground) 72%, transparent);
+}

@@ -5,24 +5,34 @@
     "headline": "Keyboard shortcuts for React, Vue and Solid",
     "highlights": [
       {
-        "title": "Shortcuts anywhere",
-        "text": "Add a hot key that works wherever the focus is.",
+        "title": "Events",
+        "text": "Hear when a hot key runs, and why one did not.",
+        "page": "guides/events"
+      },
+      {
+        "title": "Several keys, one action",
+        "text": "Write ctrl+s, cmd+s once, and it works on Windows and Mac.",
         "page": "guides/global"
       },
       {
-        "title": "Key sequences",
-        "text": "Run an action when keys are pressed one after another.",
-        "page": "guides/sequences"
+        "title": "An off switch",
+        "text": "Turn off one hot key, or all of them, while something else has the floor.",
+        "page": "guides/options"
       },
       {
-        "title": "Scopes",
-        "text": "Let two parts of an app use the same keys without getting in each other's way.",
+        "title": "Strict or relaxed",
+        "text": "Keep ctrl+k and ctrl_k apart, or let both run the same action.",
+        "page": "guides/options"
+      },
+      {
+        "title": "Shortcuts from any component",
+        "text": "A component can add hot keys to a scope that belongs to another one.",
         "page": "guides/scopes"
       },
       {
-        "title": "Events",
-        "text": "Find out when a hot key runs, and why one did not.",
-        "page": "guides/events"
+        "title": "Active on focus or hover",
+        "text": "Choose what makes a part of your app the active one.",
+        "page": "guides/scopes"
       }
     ]
   },

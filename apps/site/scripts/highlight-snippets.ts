@@ -32,34 +32,38 @@ useGlobalHotKeys({
 const escape = (text: string) =>
   text.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
 
-/** Highlights the homepage's code while building, as the docs pages do. */
-export async function highlightSnippets() {
+/** Highlights code while building, as the docs pages do. */
+export async function createHighlighter() {
   const [light, dark] = await Promise.all(
     [codeThemes.light, codeThemes.dark].map(
       async (name) => (await import(`@pierre/highlights/themes/${name}`)).default,
     ),
   );
-  return Object.fromEntries(
-    Object.entries(snippets).map(([framework, { lang, code }]) => {
-      const { tokens } = codeToTokens(code, {
-        lang,
-        themes: { light, dark },
-        defaultColor: "light",
-        cssVariablePrefix: "--shiki-",
-      });
-      const html = tokens
-        .map((line) => {
-          const hit = line.some((token) => token.content.includes("ctrl_k"));
-          const spans = line.map((token) => {
-            const style = Object.entries(token.htmlStyle ?? {})
-              .map(([key, value]) => `${key}:${value}`)
-              .join(";");
-            return `<span style="${style}">${escape(token.content)}</span>`;
-          });
-          return `<span class="line${hit ? " highlighted" : ""}">${spans.join("")}</span>`;
-        })
-        .join("\n");
-      return [framework, { code, html }];
-    }),
-  );
+  return (code: string, lang: string, isHit = (_line: string) => false) =>
+    codeToTokens(code, {
+      lang,
+      themes: { light, dark },
+      defaultColor: "light",
+      cssVariablePrefix: "--shiki-",
+    })
+      .tokens.map((line) => {
+        const hit = isHit(line.map((token) => token.content).join(""));
+        const spans = line.map((token) => {
+          const style = Object.entries(token.htmlStyle ?? {})
+            .map(([key, value]) => `${key}:${value}`)
+            .join(";");
+          return `<span style="${style}">${escape(token.content)}</span>`;
+        });
+        return `<span class="line${hit ? " highlighted" : ""}">${spans.join("")}</span>`;
+      })
+      .join("\n");
 }
+export type Highlight = Awaited<ReturnType<typeof createHighlighter>>;
+
+export const highlightSnippets = (highlight: Highlight) =>
+  Object.fromEntries(
+    Object.entries(snippets).map(([framework, { lang, code }]) => [
+      framework,
+      { code, html: highlight(code, lang, (line) => line.includes("ctrl_k")) },
+    ]),
+  );

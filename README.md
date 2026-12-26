@@ -61,6 +61,10 @@ Text for Solid only.
 
 Add `frameworks: [vue]` at the top of a page that only some frameworks have.
 
+## Library home pages
+
+`LibraryHome.vue` builds the page of every library: the name, the install command, the setup code from the installation page (or the quick start), and the `highlights` in `docs.json`. A library can add a large scene (`<Name>Scene.vue`) and a set of live features (`<Name>Features.vue`), listed in `scenes`. Then `highlights` holds what those do not show yet.
+
 ## Live demos
 
 Every guide ends with a live demo that runs the code blocks of that guide, once for each framework. The build takes the blocks from the page, so a guide with broken code stops the build or fails `pnpm test:demos`. `ez-docs check` reports a page in `guides/` without a demo. Other pages may have one too.

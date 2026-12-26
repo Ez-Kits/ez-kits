@@ -5,24 +5,24 @@
     "headline": "Custom scrollbars for React, Vue and Solid",
     "highlights": [
       {
-        "title": "Your own look",
-        "text": "The track and the thumb are plain elements that you style with CSS.",
-        "page": "guides/styling"
-      },
-      {
-        "title": "Both directions",
-        "text": "Show a vertical scrollbar, a horizontal one, or both.",
-        "page": "guides/directions"
-      },
-      {
-        "title": "Any place",
-        "text": "Put the scrollbar where you like, not only next to the content.",
-        "page": "guides/placement"
+        "title": "The browser still scrolls",
+        "text": "Wheel, touch, keyboard and find in page work as they always did.",
+        "page": "getting-started/introduction"
       },
       {
         "title": "Your own elements",
         "text": "Write the track and the thumb yourself, and let the library run them.",
         "page": "guides/own-elements"
+      },
+      {
+        "title": "No styles to undo",
+        "text": "The track and the thumb start as plain elements. Every pixel is your CSS.",
+        "page": "guides/styling"
+      },
+      {
+        "title": "Never too small to grab",
+        "text": "Set a smallest thumb in CSS, and the library takes it into account.",
+        "page": "guides/styling"
       }
     ]
   },
