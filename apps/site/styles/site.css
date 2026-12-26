@@ -1,0 +1,118 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wght.css";
+@import "@fontsource-variable/archivo/wdth-italic.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+@import "@void/md/theme-content.css";
+@import "./tokens.css";
+@import "./home.css";
+@import "./docs.css";
+
+@layer base {
+  html {
+    scroll-padding-top: 24px;
+  }
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  a {
+    color: var(--green);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  a:hover {
+    color: var(--ink);
+  }
+  button {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--bolt);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--ink);
+  }
+}
+
+@utility display {
+  font-style: italic;
+  font-weight: 900;
+  font-stretch: 112%;
+  letter-spacing: -0.035em;
+}
+
+@utility plain {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.search-dialog {
+  width: min(100% - 24px, 640px);
+  max-height: min(80dvh, 640px);
+  margin: 10dvh auto auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--bolt);
+  border-radius: 16px;
+  background: var(--ground);
+  color: var(--ink);
+  box-shadow: 0 0 80px rgb(255 214 10 / 0.22);
+}
+.search-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.search-dialog::backdrop {
+  background: var(--veil);
+}
+.search-dialog input {
+  flex: 1;
+  min-width: 0;
+  height: 60px;
+  padding: 0 20px;
+  background: none;
+  font-size: 19px;
+  outline: none;
+  box-shadow: none;
+}
+.search-dialog input::placeholder {
+  color: var(--soft);
+}
+.search-results {
+  overflow-y: auto;
+  padding: 8px;
+}
+.search-results a {
+  display: block;
+  padding: 10px 14px;
+  border-radius: 10px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.search-results a:hover,
+.search-results a[aria-selected="true"] {
+  background: var(--panel);
+}
+.search-results strong {
+  display: block;
+  font-weight: 700;
+}
+.search-results span {
+  color: var(--soft);
+  font-size: 15px;
+}
+.search-results mark {
+  background: none;
+  color: var(--ink);
+  font-weight: 650;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}

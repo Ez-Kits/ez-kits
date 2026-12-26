@@ -1,75 +1,54 @@
-# Nuxt Minimal Starter
+# Ez Kits
 
-Look at the [Nuxt documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+The documentation site for the Ez Kits libraries, built with [Void](https://void.cloud) and Vue.
 
-## Setup
+## Run it
 
-Make sure to install dependencies:
+You need Node 24.22 or newer and pnpm.
 
 ```bash
-# npm
-npm install
-
-# pnpm
 pnpm install
-
-# yarn
-yarn install
-
-# bun
-bun install
+pnpm dev      # site with live reload, without search
+pnpm build    # full build in apps/site/dist/client, with search
+pnpm preview  # serve that build as Cloudflare does, on port 8787
+pnpm check    # docs, types and tests. Run pnpm build once first
 ```
 
-## Development Server
+## What is where
 
-Start the development server on `http://localhost:3000`:
+- `apps/site`: the site. `libraries.ts` lists the libraries and where their docs are.
+- `packages/docs-kit`: reads, checks and renders library docs. Its command is `ez-docs check <folder>`.
+- `drafts/hot-keys/docs`: the Hot Keys docs in the new format, until they move to the hot-keys repository.
 
-```bash
-# npm
-npm run dev
+## How docs reach the site
 
-# pnpm
-pnpm dev
+1. `pnpm sync` reads each library's docs from a folder here, or from a branch of the library's own repository.
+2. It checks them, and stops the build at any problem, with the file and line.
+3. It writes one page for each framework, a plain Markdown copy for agents, `llms.txt`, and redirects from the old addresses.
 
-# yarn
-yarn dev
+## Write a page
 
-# bun
-bun run dev
+A library has one set of docs for all its frameworks. `docs.json` holds the name, the sidebar and the redirects. A page is Markdown:
+
+````md
+---
+title: Key sequences
+description: Run an action when keys are pressed one after another.
+---
+
+Text for every framework, with a [link to a page](scopes.md).
+
+```tsx framework=react file=Editor.tsx {3}
+// The React version. {3} highlights line 3.
 ```
 
-## Production
-
-Build the application for production:
-
-```bash
-# npm
-npm run build
-
-# pnpm
-pnpm build
-
-# yarn
-yarn build
-
-# bun
-bun run build
+```vue framework=vue file=Editor.vue
+<!-- The Vue version, right after it. -->
 ```
 
-Locally preview production build:
+:::only{solid}
+Text for Solid only.
+:::
+````
 
-```bash
-# npm
-npm run preview
-
-# pnpm
-pnpm preview
-
-# yarn
-yarn preview
-
-# bun
-bun run preview
-```
-
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+Add `frameworks: [vue]` at the top of a page that only some frameworks have.

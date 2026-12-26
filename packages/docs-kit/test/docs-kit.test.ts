@@ -1,0 +1,158 @@
+import assert from "node:assert/strict";
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { test } from "node:test";
+import { checkDocs, loadDocs, renderPage } from "../src/index.ts";
+
+const config = {
+  name: "Demo",
+  description: "A demo library.",
+  status: "1.0",
+  package: "@ez-kits/demo-{framework}",
+  repository: "https://github.com/Ez-Kits/demo",
+  frameworks: ["react", "vue"],
+  sidebar: [{ title: "Guides", pages: ["guides/a"] }],
+};
+const head = "---\ntitle: A\ndescription: About A.\n---\n\n";
+
+async function docs(files: Record<string, string>, extra: object = {}) {
+  const dir = await mkdtemp(join(tmpdir(), "docs-kit-"));
+  await writeFile(
+    join(dir, "docs.json"),
+    JSON.stringify({ ...config, ...extra }),
+  );
+  for (const [file, text] of Object.entries(files)) {
+    await mkdir(dirname(join(dir, file)), { recursive: true });
+    await writeFile(join(dir, file), text);
+  }
+  return dir;
+}
+
+async function messages(files: Record<string, string>, extra?: object) {
+  return (await checkDocs(await docs(files, extra))).map(
+    ({ file, line, message }) => `${file}:${line} ${message}`,
+  );
+}
+
+async function render(
+  body: string,
+  framework: "react" | "vue",
+  target: "site" | "markdown" = "site",
+) {
+  const result = await loadDocs(await docs({ "guides/a.md": head + body }));
+  return renderPage(result.docs!.pages.get("guides/a")!, {
+    framework,
+    target,
+    base: `/demo/${framework}`,
+  });
+}
+
+const both =
+  "```tsx framework=react file=A.tsx {2}\nr\n```\n\n```vue framework=vue\nv\n```";
+
+test("a good page has no problems", async () => {
+  assert.deepEqual(
+    await messages({
+      "guides/a.md": `${head}## Part one\n\n[down](#part-one) [self](a.md#part-one)\n\n${both}\n`,
+    }),
+    [],
+  );
+});
+
+test("keeps only the blocks for one framework", async () => {
+  const body = `Hi\n\n${both}\n\n:::only{vue}\nVue text\n:::\n\nBye`;
+  assert.equal(
+    await render(body, "react"),
+    'Hi\n\n<div class="code-file">A.tsx</div>\n\n```tsx {2}\nr\n```\n\nBye\n',
+  );
+  assert.equal(
+    await render(body, "vue"),
+    "Hi\n\n```vue\nv\n```\n\nVue text\n\nBye\n",
+  );
+  assert.match(
+    await render(body, "react", "markdown"),
+    /```tsx \{2\} title="A\.tsx"/,
+  );
+});
+
+test("turns relative links into site links, but not inside code", async () => {
+  const body =
+    "See [`x`](../api/x.md#y), [b](b.md), `[c](c.md)` and [web](https://a.dev/b.md).\n\n```md\n[d](d.md)\n```";
+  const site = await render(body, "react");
+  assert.match(site, /\[`x`\]\(\/demo\/react\/api\/x#y\)/);
+  assert.match(site, /\[b\]\(\/demo\/react\/guides\/b\)/);
+  assert.match(site, /`\[c\]\(c\.md\)`/);
+  assert.match(site, /\(https:\/\/a\.dev\/b\.md\)/);
+  assert.match(site, /\[d\]\(d\.md\)/);
+  assert.match(
+    await render(body, "react", "markdown"),
+    /\(\/demo\/react\/guides\/b\.md\)/,
+  );
+});
+
+test("reports a missing framework version with its line", async () => {
+  assert.deepEqual(
+    await messages({
+      "guides/a.md": `${head}Text\n\n\`\`\`tsx framework=react\nr\n\`\`\`\n`,
+    }),
+    ["guides/a.md:8 This example has no Vue version."],
+  );
+});
+
+test("treats examples with text between them as separate", async () => {
+  assert.deepEqual(
+    await messages({ "guides/a.md": `${head}${both}\n\nThen\n\n${both}\n` }),
+    [],
+  );
+  assert.equal(
+    (await messages({ "guides/a.md": `${head}${both}\n\n${both}\n` })).length,
+    2,
+  );
+});
+
+test("reports broken links and headings", async () => {
+  const found = await messages({
+    "guides/a.md": `${head}[x](b.md)\n[y](#nope)\n[z](/demo/a)\n[w](../b)\n`,
+  });
+  assert.equal(found.length, 5);
+  assert.match(found[0]!, /^guides\/a\.md:6 .*page that does not exist/);
+  assert.match(found[1]!, /^guides\/a\.md:7 .*no heading has that id/);
+  assert.match(found[3]!, /^guides\/a\.md:8 .*relative path/);
+  assert.match(found[4]!, /^guides\/a\.md:9 .*end in \.md/);
+});
+
+test("reports a link to a page the framework does not have", async () => {
+  const pages = {
+    "guides/a.md": `${head}[b](b.md)\n`,
+    "guides/b.md":
+      "---\ntitle: B\ndescription: About B.\nframeworks: [vue]\n---\n\nHi\n",
+  };
+  const sidebar = [{ title: "Guides", pages: ["guides/a", "guides/b"] }];
+  assert.deepEqual(await messages(pages, { sidebar }), [
+    "guides/a.md:6 The link to b.md is broken for React, which does not have that page.",
+  ]);
+  pages["guides/a.md"] = `${head}:::only{vue}\n[b](b.md)\n:::\n`;
+  assert.deepEqual(await messages(pages, { sidebar }), []);
+});
+
+test("reports sidebar, redirect and frontmatter problems", async () => {
+  const found = await messages(
+    { "guides/b.md": "---\ntitle: B\n---\n\nHi\n", "guides/c.md": `${head}Hi` },
+    { redirects: { old: "guides/gone" } },
+  );
+  assert.equal(found.length, 4);
+  assert.ok(found.some((text) => text.includes("lists guides/a")));
+  assert.ok(found.some((text) => text.includes("from old goes to")));
+  assert.ok(found.some((text) => text.startsWith("guides/b.md:1 description")));
+  assert.ok(found.some((text) => text.startsWith("guides/c.md:1 No sidebar")));
+});
+
+test("reports blocks that never end and unknown frameworks", async () => {
+  const found = await messages({
+    "guides/a.md": `${head}:::only{svelte}\nHi\n\`\`\`ts\ncode\n`,
+  });
+  assert.ok(found.some((text) => text.includes('Unknown framework "svelte"')));
+  assert.ok(found.some((text) => text.includes("code block never ends")));
+  assert.ok(found.some((text) => text.includes("::: block never ends")));
+});

@@ -1,0 +1,114 @@
+<script setup lang="ts">
+import { type Framework, frameworkNames } from "@ez-kits/docs-kit/schema";
+import { useFrontmatter } from "@void/md";
+import pages from "@void/md/pages";
+import SearchDialog from "@/components/SearchDialog.vue";
+import SiteHeader from "@/components/SiteHeader.vue";
+import data from "@/generated/libraries.json";
+import "@/styles/site.css";
+
+interface LibraryData {
+  name: string;
+  status: string;
+  repository: string;
+  frameworks: Framework[];
+  sidebars: Record<string, { title: string; pages: { path: string; title: string }[] }[]>;
+}
+
+const matter = useFrontmatter() as {
+  title?: string;
+  description?: string;
+  library?: string;
+  framework?: Framework;
+  page?: string;
+};
+const library = matter.library
+  ? (data as unknown as Record<string, LibraryData>)[matter.library]
+  : undefined;
+const base = `/${matter.library}/${matter.framework}`;
+const sidebar = library?.sidebars[matter.framework!] ?? [];
+const order = sidebar.flatMap((group) => group.pages);
+const position = order.findIndex((page) => page.path === matter.page);
+const previous = order[position - 1];
+const next = order[position + 1];
+const headings =
+  pages.find((page) => page.path === `${base}/${matter.page}`)?.headings.filter((heading) => heading.depth === 2) ?? [];
+
+/** The same page for another framework, or its first page if it has none. */
+function switchTo(framework: Framework) {
+  const theirs = library!.sidebars[framework]!.flatMap((group) => group.pages);
+  const same = theirs.find((page) => page.path === matter.page) ?? theirs[0]!;
+  return `/${matter.library}/${framework}/${same.path}`;
+}
+const step = "plain flex min-h-21 flex-[1_1_200px] flex-col justify-center rounded-[14px] border border-line px-5 py-3 text-lg font-bold";
+</script>
+
+<template>
+  <div v-if="library" class="bg-(image:--docs-sky)" :data-framework="matter.framework">
+    <SiteHeader :library="matter.library" />
+    <div class="mx-auto flex max-w-330 flex-wrap">
+      <div class="w-full px-4 pt-2 md:hidden">
+        <button type="button" data-toggle-menu aria-expanded="false" aria-controls="menu" class="min-h-11 rounded-[10px] border border-line bg-glass px-4 font-medium">{{ library.name }} menu</button>
+      </div>
+      <aside id="menu" class="side flex w-73 flex-none flex-col gap-6.5 pt-10 pr-6 pb-12 pl-[clamp(28px,4vw,48px)]">
+        <p class="leading-tight font-bold">{{ library.name }}<span class="block text-[15px] font-medium text-soft">{{ library.status }}</span></p>
+        <nav aria-label="Framework" class="flex rounded-xl border border-line bg-glass p-[3px]">
+          <a
+            v-for="name in library.frameworks"
+            :key="name"
+            :href="switchTo(name)"
+            :aria-current="name === matter.framework ? 'true' : undefined"
+            class="flex min-h-11 flex-1 items-center justify-center rounded-[9px] text-[15px] font-[650] no-underline"
+            :class="name === matter.framework ? 'bg-ink text-ground hover:text-ground' : 'text-ink'"
+          >{{ frameworkNames[name] }}</a>
+        </nav>
+        <nav :aria-label="`${library.name} pages`" class="flex flex-col gap-6.5">
+          <div v-for="group in sidebar" :key="group.title">
+            <h2 class="mb-1.5 text-[17px] font-[750]">{{ group.title }}</h2>
+            <ul>
+              <li v-for="page in group.pages" :key="page.path">
+                <a
+                  :href="`${base}/${page.path}`"
+                  :aria-current="page.path === matter.page ? 'page' : undefined"
+                  class="-mx-3 flex min-h-10 items-center rounded-md px-3 text-base no-underline"
+                  :class="[
+                    page.path === matter.page ? 'bg-panel font-bold text-ink shadow-[inset_4px_0_0_var(--bolt)]' : 'text-soft',
+                    { 'text-[15px]': group.title === 'API' },
+                  ]"
+                >{{ page.title }}</a>
+              </li>
+            </ul>
+          </div>
+        </nav>
+      </aside>
+      <main class="min-w-0 flex-1 px-[clamp(16px,4.5vw,60px)] pt-9 pb-18" data-pagefind-body :data-pagefind-filter="`framework:${matter.framework}`">
+        <h1
+          class="display leading-[.98] text-balance [overflow-wrap:anywhere]"
+          :class="matter.page!.startsWith('api/') ? 'text-[clamp(32px,4vw,52px)]' : 'text-[clamp(50px,5.5vw,72px)]'"
+        >{{ matter.title }}</h1>
+        <p class="mt-5 max-w-[44ch] text-[22px] leading-[1.45] text-balance text-soft">{{ matter.description }}</p>
+        <div class="void-md"><slot /></div>
+        <nav aria-label="Previous and next page" class="mt-16 flex flex-wrap gap-4" data-pagefind-ignore>
+          <a v-if="previous" :href="`${base}/${previous.path}`" :class="step"><span class="text-sm font-medium text-soft">Previous</span>{{ previous.title }}</a>
+          <a v-if="next" :href="`${base}/${next.path}`" :class="step" class="text-right"><span class="text-sm font-medium text-soft">Next</span>{{ next.title }}</a>
+        </nav>
+      </main>
+      <nav aria-label="On this page" class="hidden w-56 flex-none pt-13 pr-6 text-[15px] leading-snug lg:block">
+        <template v-if="headings.length">
+          <h2 class="mb-2 font-semibold">On this page</h2>
+          <a v-for="heading in headings" :key="heading.slug" :href="`#${heading.slug}`" class="block py-1.5 text-soft no-underline hover:text-ink">{{ heading.text }}</a>
+        </template>
+        <a :href="`${base}/${matter.page}.md`" class="mt-5 block">Plain text page</a>
+        <a :href="library.repository" class="mt-2 block">{{ library.name }} on GitHub</a>
+      </nav>
+    </div>
+  </div>
+  <slot v-else />
+  <footer class="border-t border-line">
+    <div class="mx-auto flex max-w-310 flex-wrap items-center justify-between gap-x-7 gap-y-3 px-[clamp(16px,4vw,36px)] py-8 text-base text-soft">
+      <span>Ez Kits is open source under the MIT license.</span>
+      <a href="https://github.com/Ez-Kits" class="inline-flex min-h-11 items-center font-[650]">GitHub</a>
+    </div>
+  </footer>
+  <SearchDialog />
+</template>

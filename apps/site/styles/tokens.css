@@ -1,0 +1,79 @@
+/* Colors, fonts and shadows. Everything else reads these. */
+:root {
+  --ground: #07130f;
+  --panel: #12251d;
+  --code: #0a1914;
+  --glass: rgb(14 32 25 / 0.75);
+  --ink: #edf7f1;
+  --soft: #9db8aa;
+  --line: #234236;
+  --green: #3ddc84;
+  --on-green: #06140d;
+  --bolt: #ffd60a;
+  --on-bolt: #14200f;
+  --mark: #3f3a0c;
+  --tip: #1f2a12;
+  --veil: rgb(7 19 15 / 0.82);
+  --lit-0: #fff7c9;
+  --lit-1: #e4f5ea;
+  --lit-2: #6fa287;
+  --lit-3: #4f7f67;
+  --halo: rgb(255 196 0 / 0.5);
+  --streak: rgb(255 236 150 / 0.13);
+  --sky: radial-gradient(ellipse 62% 58% at 43% 42%, #17573a, #0c2c1f 48%, #07130f 100%);
+  --docs-sky: radial-gradient(ellipse 60% 520px at 55% 0, #114330, #07130f);
+  --cap: linear-gradient(#24463a, #183128);
+  --cap-shadow: 0 14px 0 #0a1a14, 0 30px 44px rgb(0 0 0 / 0.5), inset 0 1px 0 #4b7a66;
+  --lift: 0 30px 80px rgb(0 0 0 / 0.35);
+  --thumb-glow: rgb(61 220 132 / 0.45);
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --ground: #fbfdfc;
+  --panel: #e9f3ed;
+  --code: #fff;
+  --glass: rgb(255 255 255 / 0.8);
+  --ink: #13231c;
+  --soft: #4c6157;
+  --line: #cbdcd2;
+  --green: #0b7a3e;
+  --on-green: #fff;
+  --mark: #fff0a3;
+  --tip: #fff6cc;
+  --veil: rgb(233 243 237 / 0.88);
+  --lit-0: #0b7a3e;
+  --lit-1: #12402a;
+  --lit-2: #13231c;
+  --lit-3: #13231c;
+  --halo: rgb(255 190 0 / 0.45);
+  --streak: rgb(11 122 62 / 0.13);
+  --sky: radial-gradient(ellipse 66% 60% at 44% 40%, #d5f3e0, #fbfdfc);
+  --docs-sky: linear-gradient(#e3f5ea, #fbfdfc 420px);
+  --cap: linear-gradient(#fff, #edf3ef);
+  --cap-shadow: 0 14px 0 #b9cbc0, 0 26px 34px rgb(19 35 28 / 0.2), inset 0 0 0 1px #cbdcd2;
+  --lift: 0 24px 60px rgb(19 60 38 / 0.1);
+  --thumb-glow: rgb(11 122 62 / 0.3);
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-ground: var(--ground);
+  --color-panel: var(--panel);
+  --color-code: var(--code);
+  --color-glass: var(--glass);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-green: var(--green);
+  --color-on-green: var(--on-green);
+  --color-bolt: var(--bolt);
+  --color-on-bolt: var(--on-bolt);
+  --font-sans: "Archivo Variable", sans-serif;
+  --font-mono: "JetBrains Mono Variable", monospace;
+  --breakpoint-*: initial;
+  --breakpoint-md: 821px;
+  --breakpoint-lg: 1081px;
+  --shadow-lift: var(--lift);
+}
