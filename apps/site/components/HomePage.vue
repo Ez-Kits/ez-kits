@@ -38,7 +38,7 @@ const libraries = [
     </h1>
     <div class="relative mx-auto flex max-w-320 flex-wrap items-end justify-between gap-x-12 gap-y-7 px-[clamp(18px,3vw,28px)] pb-[clamp(56px,7vw,96px)]">
       <p class="flex-[0_1_460px] text-[clamp(22px,2.5vw,30px)] leading-[1.3] font-[500] tracking-[-0.02em] text-balance">
-        Small libraries for hot keys, scrollbars and offline sync.
+        A collection of small libraries for building web apps.
       </p>
       <div class="flex flex-wrap items-center gap-3.5">
         <a href="#hot-keys" class="pill min-h-14 bg-bolt px-8 text-lg text-on-bolt hover:text-on-bolt">See the demos</a>
