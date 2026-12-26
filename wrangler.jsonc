@@ -6,6 +6,6 @@
     "directory": "apps/site/dist/client",
     "not_found_handling": "404-page"
   },
-	// Lets pull requests get their own preview link.
-	"previews": {}
+  // Lets pull requests get their own preview link.
+  "previews": {}
 }
