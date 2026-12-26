@@ -11,9 +11,17 @@ const redirects: [string, string][] = JSON.parse(
   await readFile(join(site, "generated/redirects.json"), "utf8"),
 );
 
+// Cloudflare allows 2,000 exact redirects and 100 with a wildcard. It counts
+// every line after the first wildcard as one, so the wildcards go last.
+const exact = redirects.filter(([from]) => !from.includes("*"));
+const wildcards = redirects.filter(([from]) => from.includes("*"));
+if (exact.length > 2000 || wildcards.length > 100)
+  throw new Error(
+    `Too many redirects for Cloudflare: ${exact.length} exact, ${wildcards.length} with a wildcard.`,
+  );
 await writeFile(
   join(out, "_redirects"),
-  `${redirects.map(([from, to]) => `${from} ${to} 301`).join("\n")}\n`,
+  `${[...exact, ...wildcards].map(([from, to]) => `${from} ${to} 301`).join("\n")}\n`,
 );
 
 const files = (await readdir(out, { recursive: true })).map((file) =>
