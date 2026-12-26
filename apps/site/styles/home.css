@@ -1,0 +1,345 @@
+/* The homepage's lit name, and the scenes for each library. */
+.word {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2em;
+  padding-left: 0.02em;
+  font-size: min(21.2vw, 320px);
+  line-height: 1;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+.word span {
+  margin: 0 -0.12em 0 -0.06em;
+  padding: 0.1em 0.12em 0.1em 0.06em;
+  background-clip: text;
+  color: transparent;
+}
+.word-ez {
+  background-image: radial-gradient(circle at 108% 45%, var(--lit-0) 0, var(--lit-1) 34%, var(--lit-2) 95%);
+}
+.word-kits {
+  background-image: radial-gradient(circle at -4% 45%, var(--lit-0) 0, var(--lit-1) 24%, var(--lit-2) 78%, var(--lit-3) 100%);
+}
+.word-bolt {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 1.02em;
+  height: 1.86em;
+  margin: 0 -0.2em 0 -0.15em;
+  filter: drop-shadow(0 0 0.16em var(--halo));
+}
+.word-bolt img {
+  width: 100%;
+  height: 100%;
+  animation: strike 0.42s linear 0.3s backwards;
+}
+.word.again .word-bolt img {
+  animation-delay: 0s;
+}
+.word span {
+  animation: lamp 0.9s ease-out 0.3s backwards;
+}
+.word.again span {
+  animation-delay: 0s;
+}
+.flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse 60% 70% at 42% 45%, rgb(255 236 130 / 0.5), transparent);
+  animation: flash 0.9s ease-out 0.3s;
+}
+.flash.again {
+  animation-delay: 0s;
+}
+
+@media (max-width: 820px) {
+  .word {
+    display: block;
+    height: 1.98em;
+    margin: 0.02em 0 0.14em;
+    font-size: min(41.5vw, 330px);
+    line-height: 0.86;
+  }
+  .word span {
+    position: absolute;
+  }
+  .word-ez {
+    top: 0.12em;
+    left: 0.12em;
+    background-image: radial-gradient(circle at 100% 90%, var(--lit-0) 0, var(--lit-1) 40%, var(--lit-2) 110%);
+  }
+  .word-kits {
+    right: 0.17em;
+    bottom: 0.06em;
+    background-image: radial-gradient(circle at 30% 0, var(--lit-0) 0, var(--lit-1) 34%, var(--lit-2) 100%);
+  }
+  .word-bolt {
+    position: absolute;
+    z-index: -1;
+    top: -0.06em;
+    right: 0.1em;
+    width: 1.06em;
+    height: 1.96em;
+    margin: 0;
+    filter: none;
+  }
+}
+
+/* Keys are cut from the hero's letters, and turn into the bolt when pressed. */
+.cap {
+  width: clamp(112px, 13vw, 158px);
+  height: clamp(100px, 11.4vw, 138px);
+  padding: 0 0 clamp(26px, 3.6vw, 46px) clamp(16px, 1.8vw, 24px);
+  border-radius: 18px;
+  background: var(--metal);
+  box-shadow: 0 12px 0 var(--metal-edge), 0 30px 40px rgb(0 0 0 / 0.4), inset 0 2px 0 rgb(255 255 255 / 0.5);
+  color: var(--on-metal);
+  font-size: clamp(27px, 3vw, 38px);
+  text-align: left;
+  transform: skewX(-9deg);
+  transition: transform 0.09s, box-shadow 0.09s;
+}
+.cap span {
+  display: block;
+  transform: skewX(9deg);
+}
+.cap.down {
+  transform: translateY(9px) skewX(-9deg);
+  background: var(--charge);
+  box-shadow: 0 3px 0 var(--charge-edge), 0 0 70px var(--halo), inset 0 2px 0 rgb(255 255 255 / 0.6);
+  color: var(--on-bolt);
+}
+
+.no-native-bar {
+  scrollbar-width: none;
+}
+.no-native-bar::-webkit-scrollbar {
+  display: none;
+}
+
+/* The keys stand in front of the code they run. */
+.keys-over {
+  margin: -34px 0 0 clamp(22px, 3.4vw, 52px);
+}
+@media (max-width: 820px) {
+  .keys-over {
+    margin-top: -22px;
+  }
+}
+
+/* Clear night glass, so the sky runs through every demo. */
+.pane {
+  border: 1px solid var(--line);
+  border-radius: clamp(18px, 2vw, 26px);
+  background: color-mix(in srgb, var(--ground) 72%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.pane[aria-pressed="true"] {
+  border-color: var(--bolt);
+}
+
+.lines {
+  mask-image: linear-gradient(transparent, #000 12% 80%, transparent);
+}
+.lines p {
+  background: linear-gradient(100deg, var(--lit-1) 30%, var(--lit-2));
+  background-clip: text;
+  color: transparent;
+}
+.metal {
+  background: var(--metal);
+}
+.charge {
+  background: var(--charge);
+  box-shadow: 0 0 30px var(--halo);
+}
+/* Cut at the bolt's angle. */
+.shard {
+  background: var(--charge);
+  clip-path: polygon(0 16px, 100% 0, 100% calc(100% - 16px), 0 100%);
+}
+.shard.small {
+  clip-path: polygon(0 8px, 100% 0, 100% calc(100% - 8px), 0 100%);
+}
+
+/* A phone in front of a laptop. Both frames are the letters' metal. */
+.devices {
+  position: relative;
+  padding: 0 clamp(0px, 9vw, 130px) clamp(40px, 5vw, 70px) 0;
+}
+.device {
+  position: relative;
+  overflow: hidden;
+  border: solid transparent;
+  background:
+    var(--galaxy) 42% 40% / auto 175% padding-box,
+    linear-gradient(var(--ground), var(--ground)) padding-box,
+    var(--metal) border-box;
+  background-blend-mode: var(--galaxy-blend), normal, normal;
+  box-shadow: var(--lift);
+}
+.laptop {
+  aspect-ratio: 16 / 9;
+  border-width: clamp(5px, 0.8vw, 10px);
+  border-radius: clamp(18px, 2vw, 28px);
+}
+.phone {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: clamp(150px, 23vw, 288px);
+  aspect-ratio: 1 / 2.05;
+  border-width: clamp(5px, 0.6vw, 8px);
+  border-radius: clamp(28px, 3.6vw, 46px);
+}
+.device-label {
+  position: absolute;
+  inset: auto 0 0;
+  padding: clamp(14px, 2vw, 28px);
+  font-size: clamp(14px, 1.3vw, 17px);
+  line-height: 1.35;
+}
+.laptop svg {
+  position: absolute;
+  inset: 9% auto auto 0;
+  width: 76%;
+  height: 74%;
+}
+.phone svg {
+  position: absolute;
+  inset: 12% 14% auto;
+  width: 72%;
+  height: 64%;
+}
+
+/* Stars that join into the bolt. */
+.star-map line {
+  stroke: var(--lit-2);
+  stroke-width: 2.5;
+}
+.star-map line.waiting {
+  stroke-dasharray: 5 9;
+}
+.star-map circle {
+  fill: var(--ink);
+  filter: drop-shadow(0 0 7px var(--ink));
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: star 0.5s ease-out;
+}
+.star-map circle.waiting {
+  fill: var(--ground);
+  stroke: var(--bolt);
+  stroke-width: 4;
+  filter: drop-shadow(0 0 7px var(--bolt));
+}
+.star-map image {
+  filter: drop-shadow(0 0 22px var(--halo));
+  animation: flash-in 0.6s ease-out;
+}
+@media (max-width: 640px) {
+  .devices {
+    padding-bottom: 150px;
+  }
+  .laptop {
+    aspect-ratio: 1 / 1.05;
+  }
+  .laptop svg {
+    width: 62%;
+    height: 66%;
+  }
+  .phone {
+    right: 4px;
+  }
+}
+.pop {
+  animation: pop 0.14s ease-out;
+}
+
+@keyframes strike {
+  0% {
+    clip-path: inset(-10% -40% 100% -40%);
+  }
+  35% {
+    clip-path: inset(-10% -40% 58% -40%);
+  }
+  45% {
+    clip-path: inset(-10% -40% 52% -40%);
+  }
+  70%,
+  100% {
+    clip-path: inset(-10% -40% -10% -40%);
+  }
+}
+@keyframes flash {
+  0%,
+  40% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.35;
+  }
+  66% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes lamp {
+  0%,
+  40% {
+    opacity: 0.16;
+  }
+  50% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.5;
+  }
+  70%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes star {
+  from {
+    opacity: 0;
+    transform: scale(4);
+  }
+}
+@keyframes flash-in {
+  0%,
+  45% {
+    opacity: 0;
+  }
+  30%,
+  60% {
+    opacity: 1;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+.wallpaper {
+  background: var(--galaxy) 40% 38% / max(150%, 900px) auto var(--ground);
+  background-blend-mode: var(--galaxy-blend);
+}
+.struck {
+  border-color: var(--bolt);
+  box-shadow: 0 0 70px color-mix(in srgb, var(--halo) 60%, transparent);
+}

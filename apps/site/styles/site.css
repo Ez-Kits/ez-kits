@@ -1,0 +1,302 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource-variable/archivo/wdth-italic.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+@import "@void/md/theme-content.css";
+@import "./tokens.css";
+@import "./home.css";
+@import "./docs.css";
+
+@layer base {
+  html {
+    scroll-padding-top: 104px;
+  }
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  a {
+    color: var(--green);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+    text-underline-offset: 4px;
+  }
+  a:hover {
+    color: var(--ink);
+  }
+  button {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--bolt);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--ink);
+  }
+}
+
+@utility display {
+  font-style: italic;
+  font-weight: 900;
+  font-stretch: 112%;
+  letter-spacing: -0.035em;
+}
+
+@utility title {
+  /* The hero's lettering, at reading sizes. */
+  width: fit-content;
+  padding: 0.06em 0.12em 0.14em 0;
+  background: linear-gradient(100deg, var(--lit-1) 30%, var(--lit-2));
+  background-clip: text;
+  color: transparent;
+  font-style: italic;
+  font-weight: 900;
+  font-stretch: 112%;
+  letter-spacing: -0.035em;
+}
+
+@utility pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 99px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+@utility pill-quiet {
+  border: 1px solid var(--line);
+  background: var(--glass);
+  color: var(--ink);
+  &:hover {
+    border-color: var(--soft);
+  }
+}
+
+@utility plain {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+/* The sky: one galaxy at the top of a page, and stars around it. */
+.sky {
+  position: absolute;
+  inset: 0 0 auto;
+  height: max(1000px, 62vw);
+  overflow: hidden;
+  mix-blend-mode: var(--galaxy-blend);
+  pointer-events: none;
+}
+.sky::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--galaxy) 45% 0 / max(100%, 1500px) auto no-repeat;
+}
+.stars {
+  position: absolute;
+  inset: 0;
+  background: url("/stars.svg");
+  filter: var(--star-filter);
+  pointer-events: none;
+}
+/* Below the hero, only the margins keep their stars. */
+.stars.margins {
+  top: 1000px;
+  opacity: 0.6;
+  mask-image: linear-gradient(90deg, #000 0, transparent max(24px, calc(50vw - 640px)) calc(100% - max(24px, calc(50vw - 640px))), #000);
+}
+.stars.twinkle {
+  background-position: 370px 210px;
+  background-size: 1300px;
+  animation: twinkle 7s ease-in-out infinite alternate;
+}
+/* The same sky again, behind one demo. */
+.sky.stage {
+  z-index: -1;
+  inset: -14% calc(50% - 50vw);
+  height: auto;
+  mask-image: linear-gradient(transparent, #000 30% 70%, transparent);
+}
+.sky.stage::before {
+  background-position: 60% 32%;
+  background-size: max(1500px, 125vw) auto;
+}
+.sky.stage.flip {
+  transform: scaleX(-1);
+}
+/* Reading pages keep the sky above the text. */
+.sky.quiet {
+  height: 560px;
+  opacity: 0.6;
+  mask-image: linear-gradient(#000 25%, transparent);
+}
+.sky.quiet::before {
+  background-position: 45% -240px;
+}
+
+.bar {
+  position: sticky;
+  top: 12px;
+  z-index: 5;
+  border-radius: 99px;
+  background: var(--glass);
+  box-shadow: 0 0 0 1px var(--line), 0 12px 40px rgb(0 0 0 / 0.18);
+  backdrop-filter: blur(18px) saturate(1.4);
+}
+
+/* Menus that open under the bar where there is no room for them beside the page. */
+.panel:focus {
+  outline: none;
+  box-shadow: none;
+}
+.panel.open {
+  position: fixed;
+  z-index: 4;
+  inset: 80px 12px auto;
+  display: flex;
+  flex-direction: column;
+  width: auto;
+  max-width: 480px;
+  max-height: calc(100dvh - 92px);
+  margin-left: auto;
+  padding: 24px 28px 28px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--ground);
+  box-shadow: var(--lift);
+}
+.panel.open :is(a, button) {
+  flex-shrink: 0;
+}
+.menu-top {
+  position: sticky;
+  z-index: 1;
+  top: -24px; /* The menu's own padding. */
+  flex-shrink: 0;
+  margin: -24px -28px 0;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--ground);
+}
+.toc.open a {
+  padding-block: 10px;
+  font-size: 17px;
+}
+html:has(.panel.open) {
+  overflow: hidden;
+}
+/* The pointer cursor makes iOS report taps outside the menu. */
+body:has(.panel.open) {
+  cursor: pointer;
+}
+body:has(.panel.open)::after {
+  content: "";
+  position: fixed;
+  z-index: 3;
+  inset: 0;
+  background: var(--veil);
+}
+
+/* The homepage ends at the edge of a planet. */
+.horizon {
+  position: relative;
+  overflow: hidden;
+  padding-top: clamp(120px, 15vw, 210px);
+}
+.horizon::before {
+  content: "";
+  position: absolute;
+  top: clamp(56px, 7vw, 100px);
+  left: 50%;
+  width: max(190vw, 1500px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 0, color-mix(in srgb, var(--leaf) 13%, var(--ground)), var(--ground) 20%);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--leaf) 55%, #fff), 0 -20px 120px color-mix(in srgb, var(--leaf) 16%, transparent);
+  transform: translateX(-50%);
+  mask-image: linear-gradient(90deg, transparent 24%, #000 45% 55%, transparent 76%);
+}
+@keyframes twinkle {
+  from {
+    opacity: 0.15;
+  }
+  to {
+    opacity: 0.9;
+  }
+}
+
+.search-dialog {
+  width: min(100% - 24px, 640px);
+  max-height: min(80dvh, 640px);
+  margin: 10dvh auto auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--ground);
+  color: var(--ink);
+  box-shadow: var(--lift);
+}
+.search-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.search-dialog::backdrop {
+  background: var(--veil);
+}
+.search-dialog input {
+  flex: 1;
+  min-width: 0;
+  height: 60px;
+  padding: 0 20px;
+  background: none;
+  font-size: 19px;
+  outline: none;
+  box-shadow: none;
+}
+.search-dialog input::placeholder {
+  color: var(--soft);
+}
+.search-results {
+  overflow-y: auto;
+  padding: 8px;
+}
+.search-results a {
+  display: block;
+  padding: 10px 14px;
+  border-radius: 14px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.search-results a:hover,
+.search-results a[aria-selected="true"] {
+  background: var(--panel);
+}
+.search-results strong {
+  display: block;
+  font-weight: 700;
+}
+.search-results span {
+  color: var(--soft);
+  font-size: 15px;
+}
+.search-results mark {
+  background: none;
+  color: var(--ink);
+  font-weight: 650;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}

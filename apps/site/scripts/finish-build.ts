@@ -1,0 +1,85 @@
+/** Adds redirects, the sitemap and the search index, then checks every link. */
+import { readdir, readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { close, createIndex } from "pagefind";
+import { siteUrl } from "../site.ts";
+
+const site = fileURLToPath(new URL("..", import.meta.url));
+const out = join(site, "dist/client");
+const redirects: [string, string][] = JSON.parse(
+  await readFile(join(site, "generated/redirects.json"), "utf8"),
+);
+
+// Cloudflare allows 2,000 exact redirects and 100 with a wildcard. It counts
+// every line after the first wildcard as one, so the wildcards go last.
+const exact = redirects.filter(([from]) => !from.includes("*"));
+const wildcards = redirects.filter(([from]) => from.includes("*"));
+if (exact.length > 2000 || wildcards.length > 100)
+  throw new Error(
+    `Too many redirects for Cloudflare: ${exact.length} exact, ${wildcards.length} with a wildcard.`,
+  );
+await writeFile(
+  join(out, "_redirects"),
+  `${[...exact, ...wildcards].map(([from, to]) => `${from} ${to} 301`).join("\n")}\n`,
+);
+
+const files = (await readdir(out, { recursive: true })).map((file) =>
+  file.replaceAll("\\", "/"),
+);
+const html = files.filter((file) => file.endsWith(".html"));
+const urls = html
+  .filter((file) => file !== "404.html")
+  .map((file) => `/${file.replace(/(^|\/)index\.html$|\.html$/, "")}`)
+  .sort();
+
+await writeFile(
+  join(out, "sitemap.xml"),
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
+    .map((url) => `  <url><loc>${siteUrl}${url}</loc></url>`)
+    .join("\n")}\n</urlset>\n`,
+);
+await writeFile(
+  join(out, "robots.txt"),
+  `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`,
+);
+
+const { index } = await createIndex();
+if (!index) throw new Error("Could not start the search index.");
+const { page_count } = await index.addDirectory({ path: out });
+await index.writeFiles({ outputPath: join(out, "pagefind") });
+await close();
+
+// Every link on the built pages has to reach a file, a redirect or a heading.
+const ids = new Map<string, Set<string>>();
+const pages = new Map<string, string>();
+for (const file of html) {
+  const text = await readFile(join(out, file), "utf8");
+  const url = `/${file.replace(/(^|\/)index\.html$|\.html$/, "")}`;
+  pages.set(url, text);
+  ids.set(url, new Set([...text.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]!)));
+}
+const known = new Set([
+  ...urls,
+  ...files.map((file) => `/${file}`),
+  ...redirects.map(([from]) => from),
+]);
+const broken: string[] = [];
+for (const [url, text] of pages) {
+  for (const [, target] of text.matchAll(/\s(?:href|src)="([/#][^"]*)"/g)) {
+    const [path, hash] = target!
+      .replaceAll("&amp;", "&")
+      .replaceAll("&#39;", "'")
+      .split("#");
+    const to = path || url;
+    if (!known.has(to) && to !== "/404") broken.push(`${url} -> ${target}`);
+    else if (hash && ids.has(to) && !ids.get(to)!.has(hash))
+      broken.push(`${url} -> ${target}`);
+  }
+}
+if (broken.length > 0)
+  throw new Error(`Broken links:\n${[...new Set(broken)].join("\n")}`);
+
+console.log(
+  `Finished ${urls.length} pages: ${page_count} in the search index, all links work.`,
+);

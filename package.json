@@ -1,42 +1,21 @@
 {
-	"name": "nuxt-app",
-	"private": true,
-	"type": "module",
-	"scripts": {
-		"build": "nuxt build",
-		"dev": "nuxt dev",
-		"generate": "nuxt generate",
-		"preview": "nuxt preview",
-		"postinstall": "nuxt prepare"
-	},
-	"dependencies": {
-		"@noction/vue-use-flexsearch": "^1.1.2",
-		"@nuxt/eslint": "1.17.0",
-		"@nuxt/fonts": "1.2.0",
-		"@nuxt/icon": "2.6.2",
-		"@nuxt/image": "2.2.1",
-		"@nuxt/ui": "4.12.0",
-		"@nuxtjs/mdc": "^0.23.2",
-		"@orama/orama": "^3.1.5",
-		"@orama/searchbox": "^1.0.0-rc53",
-		"@takumi-rs/wasm": "^2.19.0",
-		"@unhead/vue": "^3.4.3",
-		"@vueuse/core": "^13.1.0",
-		"device-detector-js": "^3.0.3",
-		"eslint": "^9.0.0",
-		"flexsearch": "^0.8.158",
-		"html-escaper": "^3.0.3",
-		"nuxt": "^4.6.4",
-		"nuxt-og-image": "7.0.7",
-		"typescript": "^5.6.3",
-		"unstorage": "^1.15.0",
-		"vue": "^3.5.44",
-		"vue-router": "^5.4.0",
-		"zod": "^4.6.6"
-	},
-	"packageManager": "yarn@1.22.22+sha512.a6b2f7906b721bba3d67d4aff083df04dad64c399707841b7acf00f6b133b7ac24255f2652fa22ae3534329dc6180534e98d17432037ff6fd140556e2bb3137e",
-	"devDependencies": {
-		"@iconify-json/logos": "^1.2.4",
-		"@types/html-escaper": "^3.0.4"
-	}
+  "name": "ez-kits",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.32.1",
+  "engines": { "node": ">=24.22" },
+  "scripts": {
+    "dev": "pnpm --filter @ez-kits/site dev",
+    "build": "pnpm --filter @ez-kits/site build",
+    "preview": "wrangler dev",
+    "check": "pnpm docs:check && pnpm typecheck && pnpm test",
+    "docs:check": "ez-docs check drafts/hot-keys/docs && ez-docs check drafts/scrollbar/docs && ez-docs check drafts/sync/docs",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test"
+  },
+  "devDependencies": {
+    "@ez-kits/docs-kit": "workspace:*",
+    "typescript": "7.1.2",
+    "wrangler": "4.177.0"
+  }
 }

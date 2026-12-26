@@ -1,24 +1,19 @@
-# Nuxt dev/build outputs
-.output
-.data
-.nuxt
-.nitro
-.cache
-dist
-
-# Node dependencies
 node_modules
-
-# Logs
-logs
+dist
+.void
+.void-wrangler.jsonc
+.cloudflare
+.wrangler
+.cache
 *.log
-
-# Misc
 .DS_Store
-.fleet
-.idea
-
-# Local env files
 .env
 .env.*
 !.env.example
+
+# Written by `pnpm --filter @ez-kits/site sync`
+# Written by pnpm sync, one folder per library
+apps/site/pages/*/
+apps/site/public/*/
+apps/site/public/llms.txt
+apps/site/generated

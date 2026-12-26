@@ -1,0 +1,68 @@
+{
+  "name": "Hot Keys",
+  "description": "Shortcuts, key sequences and scopes in about 3 kB.",
+  "status": "0.5 alpha",
+  "package": "@ez-kits/hot-keys-{framework}",
+  "repository": "https://github.com/Ez-Kits/hot-keys",
+  "frameworks": [
+    "react",
+    "vue",
+    "solid"
+  ],
+  "sidebar": [
+    {
+      "title": "Get started",
+      "pages": [
+        "getting-started/introduction",
+        "getting-started/installation",
+        "getting-started/concepts"
+      ]
+    },
+    {
+      "title": "Guides",
+      "pages": [
+        "guides/global",
+        "guides/scopes",
+        "guides/sequences",
+        "guides/options",
+        "guides/events"
+      ]
+    },
+    {
+      "title": "API",
+      "pages": [
+        "api/hot-keys-manager",
+        "api/hot-keys-plugin",
+        "api/use-global-hot-keys",
+        "api/use-hot-keys",
+        "api/use-hot-keys-scope",
+        "api/use-activate-hot-key-scope",
+        "api/use-hot-keys-manager-context",
+        "api/use-inject-hot-keys-manager"
+      ]
+    }
+  ],
+  "redirects": {
+    "getting-started/introduction": "getting-started/introduction",
+    "getting-started/installation": "getting-started/installation",
+    "getting-started/concepts": "getting-started/concepts",
+    "usage/register-global-hot-keys": "guides/global",
+    "usage/register-scoped-hot-keys": "guides/scopes",
+    "usage/activate-hot-key-scope": "guides/scopes",
+    "usage/register-sequence-hot-keys": "guides/sequences",
+    "usage/advanced-usage": "guides/options",
+    "usage/listen-events": "guides/events",
+    "example": "guides/sequences",
+    "components/hotkeys-manager": "api/hot-keys-manager",
+    "hooks/use-hotkeys-manager-context": "api/use-hot-keys-manager-context",
+    "composables/use-inject-hotkeys-manager": "api/use-inject-hot-keys-manager",
+    "hooks/use-hotkeys": "api/use-hot-keys",
+    "hooks/use-hotkeys-scope": "api/use-hot-keys-scope",
+    "hooks/use-activate-hotkeys-scope": "api/use-activate-hot-key-scope",
+    "hooks/use-global-hotkeys": "api/use-global-hot-keys",
+    "composables/use-hotkeys": "api/use-hot-keys",
+    "composables/use-hotkeys-scope": "api/use-hot-keys-scope",
+    "composables/use-activate-hotkeys-scope": "api/use-activate-hot-key-scope",
+    "composables/use-global-hotkeys": "api/use-global-hot-keys"
+  }
+}
