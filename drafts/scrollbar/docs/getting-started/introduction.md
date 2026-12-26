@@ -16,4 +16,5 @@ Scrollbar replaces the browser's scrollbar with one that you style yourself. The
 
 1. [Install the library](installation.md) and make a first area scroll.
 2. [Style the scrollbar](../guides/styling.md) to match your app.
-3. Look up every prop of [ScrollBar](../api/scroll-bar.md).
+3. [Put it anywhere](../guides/placement.md) when it should not sit next to the content.
+4. Look up every prop of [ScrollBar](../api/scroll-bar.md).

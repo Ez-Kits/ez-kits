@@ -4,19 +4,39 @@
   "status": "2.0",
   "package": "@ez-kits/scrollbar-{framework}",
   "repository": "https://github.com/Ez-Kits/scrollbar",
-  "frameworks": ["react", "vue", "solid"],
+  "frameworks": [
+    "react",
+    "vue",
+    "solid"
+  ],
   "sidebar": [
     {
       "title": "Get started",
-      "pages": ["getting-started/introduction", "getting-started/installation"]
+      "pages": [
+        "getting-started/introduction",
+        "getting-started/installation"
+      ]
     },
     {
       "title": "Guides",
-      "pages": ["guides/styling"]
+      "pages": [
+        "guides/styling",
+        "guides/directions",
+        "guides/placement",
+        "guides/own-elements"
+      ]
     },
     {
       "title": "API",
-      "pages": ["api/scroll-bar"]
+      "pages": [
+        "api/scroll-bar",
+        "api/vertical-scroll-bar",
+        "api/horizontal-scroll-bar",
+        "api/use-vertical-scroll-bar",
+        "api/use-horizontal-scroll-bar",
+        "api/create-vertical-scroll-bar",
+        "api/create-horizontal-scroll-bar"
+      ]
     }
   ],
   "redirects": {
@@ -24,9 +44,23 @@
     "getting-started/installation": "getting-started/installation",
     "usage/basic-usage": "getting-started/installation",
     "usage/custom-styling": "guides/styling",
-    "usage/vertical-only": "api/scroll-bar",
-    "usage/horizontal-only": "api/scroll-bar",
+    "usage/vertical-only": "guides/directions",
+    "usage/horizontal-only": "guides/directions",
     "example": "getting-started/installation",
-    "components/scroll-bar": "api/scroll-bar"
+    "components/scroll-bar": "api/scroll-bar",
+    "getting-started/concepts": "guides/styling",
+    "usage/using-vertical-scroll-bar": "guides/placement",
+    "usage/using-horizontal-scroll-bar": "guides/placement",
+    "usage/using-hooks": "guides/own-elements",
+    "usage/using-composables": "guides/own-elements",
+    "usage/using-utilities": "guides/own-elements",
+    "components/vertical-scroll-bar": "api/vertical-scroll-bar",
+    "hooks/use-vertical-scroll-bar": "api/use-vertical-scroll-bar",
+    "composables/use-vertical-scroll-bar": "api/use-vertical-scroll-bar",
+    "utilities/create-vertical-scroll-bar": "api/create-vertical-scroll-bar",
+    "components/horizontal-scroll-bar": "api/horizontal-scroll-bar",
+    "hooks/use-horizontal-scroll-bar": "api/use-horizontal-scroll-bar",
+    "composables/use-horizontal-scroll-bar": "api/use-horizontal-scroll-bar",
+    "utilities/create-horizontal-scroll-bar": "api/create-horizontal-scroll-bar"
   }
 }

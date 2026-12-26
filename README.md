@@ -19,7 +19,7 @@ pnpm check    # docs, types and tests. Run pnpm build once first
 - `apps/site`: the site. `libraries.ts` lists the libraries and where their docs are.
 - `packages/docs-kit`: reads, checks and renders library docs. Its command is `ez-docs check <folder>`.
 - `drafts/hot-keys/docs`: the Hot Keys docs in the new format, until they move to the hot-keys repository.
-- `drafts/scrollbar/docs`: the first Scrollbar pages in the new format. Not complete yet.
+- `drafts/scrollbar/docs`: the Scrollbar docs in the new format, until they move to the scrollbar repository. They describe the version after 2.0.0.
 
 ## How docs reach the site
 

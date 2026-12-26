@@ -87,16 +87,7 @@ These go in the object that you pass to `vertical` or `horizontal`:
 | --- | --- | --- |
 | `trackProps` | `HTMLAttributes` | Attributes for the track. |
 | `thumbProps` | `HTMLAttributes` | Attributes for the thumb. |
-
-The inner element gets the track's [variables and attributes](../guides/styling.md#place-the-thumb), with the direction in the name, such as `--vertical-thumb-size` and `data-is-vertical-scrollable`.
-
-:::only{react,solid}
-Two more options change which elements get them:
-
-| Option | Type | Meaning |
-| --- | --- | --- |
-| `shouldAttachScrollBarStateToContainer` | `boolean` | Whether the inner element gets them. Default: `true` |
+| `shouldAttachScrollBarStateToContainer` | `boolean` | Whether the inner element also gets the [variables and attributes](../guides/styling.md#place-the-thumb) of the track, with names such as `--vertical-thumb-size`. Default: `true` |
 | `getElementsToAttachScrollBarStateTo` | `() => Iterable<HTMLElement \| null \| undefined>` | Returns more elements that get the same variables and attributes as the track. |
-:::
 
-See also the guide to [styling the scrollbar](../guides/styling.md).
+See also the guides to [styling the scrollbar](../guides/styling.md) and [choosing the direction](../guides/directions.md).

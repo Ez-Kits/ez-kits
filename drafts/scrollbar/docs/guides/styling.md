@@ -77,7 +77,7 @@ Hide the track until the content is longer than the area.
 }
 ```
 
-The library checks this when the area appears and when it changes size. It does not check again when content is added later, so use this only when all the content is there from the start.
+The attribute follows the content, so the track comes back when more is added.
 
 > [!TIP]
 > Use `visibility` or `opacity`, not `display: none`. The library measures the track, and a track that is not displayed has no size.
