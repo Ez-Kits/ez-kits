@@ -21,10 +21,6 @@ if (framework) set("ez-framework", framework);
 const dialog = document.querySelector(".search-dialog");
 const input = dialog.querySelector("input");
 const results = dialog.querySelector(".search-results");
-const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
-if (isMac)
-  for (const keys of document.querySelectorAll("[data-search-keys]"))
-    keys.textContent = "⌘ K";
 
 let pagefind;
 async function openSearch() {

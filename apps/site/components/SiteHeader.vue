@@ -44,7 +44,7 @@ defineProps<{
         <path d="M11 11L15 15" />
       </svg>
       <span class="sr-only md:not-sr-only">Search docs</span>
-      <kbd data-search-keys class="ml-3 hidden font-mono text-[13px] font-medium lg:inline">Ctrl K</kbd>
+      <kbd class="ml-3 hidden font-mono text-[13px] font-medium lg:inline"><span class="keys-other">Ctrl K</span><span class="keys-mac">⌘ K</span></kbd>
     </button>
     <button type="button" data-toggle-theme aria-label="Switch between light and dark" class="hidden size-11 place-items-center rounded-full md:grid">
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18">

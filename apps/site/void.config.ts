@@ -2,8 +2,9 @@ import { defineConfig } from "void/config";
 import { siteTitle } from "./seo.ts";
 import { siteDescription } from "./site.ts";
 
-// Runs before the first paint, so the page never flashes the other theme.
-const applyTheme = `try{const t=localStorage.getItem("ez-theme");if(t)document.documentElement.dataset.theme=t}catch{}`;
+// Runs before the first paint, so the page never flashes the other theme, or the
+// other system's keys in the search box.
+const beforePaint = `if(/Mac|iPhone|iPad/.test(navigator.platform))document.documentElement.dataset.mac="";try{const t=localStorage.getItem("ez-theme");if(t)document.documentElement.dataset.theme=t}catch{}`;
 
 export default defineConfig({
   output: "static",
@@ -17,6 +18,6 @@ export default defineConfig({
       { name: "description", content: siteDescription },
     ],
     link: [{ rel: "icon", href: "/favicon.ico" }],
-    script: [{ innerHTML: applyTheme }, { src: "/site.js", type: "module" }],
+    script: [{ innerHTML: beforePaint }, { src: "/site.js", type: "module" }],
   },
 });

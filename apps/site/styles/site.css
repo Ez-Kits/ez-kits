@@ -149,6 +149,11 @@
   backdrop-filter: blur(18px) saturate(1.4);
 }
 
+html[data-mac] .keys-other,
+html:not([data-mac]) .keys-mac {
+  display: none;
+}
+
 /* Menus that open under the bar where there is no room for them beside the page. */
 .panel:focus {
   outline: none;
