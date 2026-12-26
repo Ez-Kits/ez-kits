@@ -1,6 +1,7 @@
 ---
 title: Control syncing
 description: Start and stop sync, show its status, and handle sign-out.
+buildsOn: [getting-started/quick-start, backends/custom]
 ---
 
 Sync has two directions:
@@ -78,7 +79,7 @@ A sync `error` status is usually temporary (the network, an expired token): Ez S
 `status` says whether sync runs, not how far the pull got. `subscribePullState` reports it per collection:
 
 ```ts
-const stop = client.subscribePullState(({ sessions }) => {
+const stop = client.subscribePullState(({ todos }) => {
   // { available: true, hasRemoteData: true, caughtUp: false,
   //   progress: { pulled: 120, total: 3000 }, lastPulledAt: 1767225600000 }
 });
@@ -100,9 +101,9 @@ On a new device the full pull can take a while. Show data as soon as there is so
 
 ```ts
 client.startSync();
-await client.waitForPulled({ collections: ["sessions"], until: "available", timeoutMs: 15_000 });
-const { sessions } = client.getPullState();
-router.go(sessions.hasRemoteData ? "/home" : "/onboarding");
+await client.waitForPulled({ collections: ["todos"], until: "available", timeoutMs: 15_000 });
+const { todos } = client.getPullState();
+router.go(todos.hasRemoteData ? "/home" : "/onboarding");
 ```
 
 1. `until: "available"` resolves after the preview (one small query, see [Firestore](../backends/firestore.md#show-rows-on-the-first-sync) or [Realtime Database](../backends/realtime-database.md#show-rows-on-the-first-sync)), or at once on a device that synced before.
@@ -258,7 +259,7 @@ try {
 
 The storage worker needs to know how to delete its database. Give `startDBStorageWorker` an `{ open, destroy }` object, with the storage package's `destroy...Database` function. See [Choose a storage engine](storage-engines.md). Without it, `destroy()` rejects with a `DBStorageDestroyUnsupportedError`.
 
-```ts file=db/worker.ts
+```ts file=src/db/worker.ts
 startDBStorageWorker<SqliteWasmEngineOptions>({
   open: async (options) => {
     const engine = await openSqliteWasmEngine(options);

@@ -1,6 +1,7 @@
 ---
 title: Create your tables
 description: Create the tables of your app, and change them later.
+buildsOn: [getting-started/quick-start]
 ---
 
 There are two kinds of tables in the local database:

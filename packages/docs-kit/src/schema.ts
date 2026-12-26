@@ -66,7 +66,12 @@ export const frontmatterSchema = z.strictObject({
   description: z.string().min(1).max(200),
   /** Leave out when the page covers every framework of the library. */
   frameworks: z.array(framework).min(1).optional(),
-  /** Name of an interactive example that the site shows above the text. */
-  demo: z.string().optional(),
+  /**
+   * Every guide ends with a live demo that runs its code. Set to false for a
+   * guide without code to run, such as a list of errors.
+   */
+  demo: z.literal(false).optional(),
+  /** Pages whose code this page's code needs, such as the installation. */
+  buildsOn: z.array(pagePath).min(1).optional(),
 });
 export type Frontmatter = z.infer<typeof frontmatterSchema>;

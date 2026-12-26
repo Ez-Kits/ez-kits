@@ -12,11 +12,13 @@ pnpm dev      # site with live reload, without search
 pnpm build    # full build in apps/site/dist/client, with search
 pnpm preview  # serve that build as Cloudflare does, on port 8787
 pnpm check    # docs, types and tests. Run pnpm build once first
+pnpm test:demos  # uses every live demo in Chrome. Run pnpm build first
 ```
 
 ## What is where
 
 - `apps/site`: the site. `libraries.ts` lists the libraries and where their docs are.
+- `apps/demos`: builds the live demos at the end of the guides, and tests them.
 - `packages/docs-kit`: reads, checks and renders library docs. Its command is `ez-docs check <folder>`.
 - `drafts/hot-keys/docs`: the Hot Keys docs in the new format, until they move to the hot-keys repository.
 - `drafts/scrollbar/docs`: the Scrollbar docs in the new format, until they move to the scrollbar repository. They describe version 2.0.2.
@@ -58,6 +60,21 @@ Text for Solid only.
 ````
 
 Add `frameworks: [vue]` at the top of a page that only some frameworks have.
+
+## Live demos
+
+Every guide ends with a live demo that runs the code blocks of that guide, once for each framework. The build takes the blocks from the page, so a guide with broken code stops the build or fails `pnpm test:demos`. `ez-docs check` reports a page in `guides/` without a demo. Other pages may have one too.
+
+A demo lives with the docs, in `demos/<page>/`:
+
+- `demo.ts` lists the tabs. It imports the guide's code by heading: `./<heading>/<file>` for a block with `file=`, and `./<heading>/src/example` (then `example-2`) for one without.
+- `test.ts` does in a browser what the guide says, and fails if the result is not there.
+- `files/` holds files that the guide leaves to the reader. `name.react.ts` is what `./name` means in React.
+- `demos/provider.<framework>`, `demos/files/` and `demos/stand-ins/` serve all demos of the library. Stand-ins replace what a browser does not have, such as Firebase or `cloudflare:workers`.
+
+At the top of a page, `buildsOn: [getting-started/quick-start]` adds the code of pages that the reader has already followed, and `demo: false` says that a guide has no code to run. The versions of the libraries are in `apps/demos/libraries/<library>/package.json`.
+
+After a build, the log names the code that no demo runs.
 
 ## Deploys
 

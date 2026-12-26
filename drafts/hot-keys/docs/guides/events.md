@@ -1,6 +1,7 @@
 ---
 title: Events
 description: Find out when hot keys run, and why one did not.
+buildsOn: [guides/global]
 ---
 
 ## Listen to an event

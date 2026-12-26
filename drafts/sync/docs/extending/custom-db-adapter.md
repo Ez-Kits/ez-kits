@@ -1,6 +1,7 @@
 ---
 title: Another ORM
 description: Write a DB adapter for another ORM, or for plain SQL.
+buildsOn: [getting-started/quick-start]
 ---
 
 A **DB adapter** connects a DB storage to a way of querying it: an ORM (Drizzle, TypeORM) or plain SQL. Write one to use another ORM (Kysely, MikroORM, ...) or none at all.
@@ -39,7 +40,7 @@ Read these first; each one protects a guarantee.
 
 A collection config is a plain object: `{ name, adapterConfig, primaryField, syncAdapter? }`. `adapterConfig` holds whatever your adapter needs; here, a table name and its columns. The type parameters carry the row types to `client.collections`.
 
-```ts file=sql-adapter/collection.ts
+```ts file=src/sql-adapter/collection.ts
 import type { CollectionConfig } from "@ez-kits/sync-client-core";
 
 export interface SqlTableConfig {
@@ -78,7 +79,7 @@ export function defineSqlCollection<Row extends Record<string, unknown>>() {
 
 Live queries call `query(adapter.queryBuilder, adapter.querySchema)`. For an ORM, `queryBuilder` is the ORM's database object. For plain SQL, a tiny helper:
 
-```ts file=sql-adapter/query-builder.ts
+```ts file=src/sql-adapter/query-builder.ts
 import type { DBExecutor } from "@ez-kits/sync-client-core";
 
 export interface SqlQueryBuilder {
@@ -99,7 +100,7 @@ export function queryBuilderFor(executor: DBExecutor): SqlQueryBuilder {
 
 CRUD runs on an **executor**: the storage itself, or a transaction's `tx`. Building the operations from an executor lets you reuse them inside transactions.
 
-```ts file=sql-adapter/operations.ts
+```ts file=src/sql-adapter/operations.ts
 import type {
   CollectionConfigMap,
   DBAdapterOperations,
@@ -193,7 +194,7 @@ Pulled changes are applied through these operations too: Ez Sync calls `getOptio
 
 Put it together. `transaction` and `commitLocalMutation` share one helper that opens a storage transaction and builds the context.
 
-```ts file=sql-adapter/index.ts
+```ts file=src/sql-adapter/index.ts
 import type {
   BaseDBAdapter,
   CollectionConfigMap,

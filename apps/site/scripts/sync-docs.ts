@@ -13,10 +13,10 @@ import {
   type DocsPage,
   type Framework,
   frameworkNames,
+  hasDemo,
   loadDocs,
   renderPage,
 } from "@ez-kits/docs-kit";
-import { demos } from "../demos.ts";
 import { type DocsSource, type Library, libraries } from "../libraries.ts";
 import { type Card, docsSeo, librarySeo, libraryTitle, siteSeo } from "../seo.ts";
 import { ownName, siteDescription, siteUrl } from "../site.ts";
@@ -46,13 +46,6 @@ async function readLibrary({ slug, source }: Library): Promise<Docs> {
   const dir = await fetchDocs(slug, source);
   const problems = await checkDocs(dir);
   const { docs } = await loadDocs(dir);
-  for (const page of docs?.pages.values() ?? [])
-    if (page.frontmatter.demo && !demos[page.frontmatter.demo])
-      problems.push({
-        file: page.file,
-        line: 1,
-        message: `The site has no demo named ${page.frontmatter.demo}.`,
-      });
   if (!docs || problems.length > 0)
     throw new Error(
       `The ${slug} docs have problems:\n${problems
@@ -62,8 +55,8 @@ async function readLibrary({ slug, source }: Library): Promise<Docs> {
   return docs;
 }
 
-function sitePage(page: DocsPage, slug: string, framework: Framework) {
-  const { title, description, demo } = page.frontmatter;
+function sitePage(docs: Docs, page: DocsPage, slug: string, framework: Framework) {
+  const { title, description } = page.frontmatter;
   const base = `/${slug}/${framework}`;
   const frontmatter = {
     title,
@@ -72,23 +65,22 @@ function sitePage(page: DocsPage, slug: string, framework: Framework) {
     framework,
     page: page.path,
   };
-  const lines: string[] = [];
-  // Void needs this script before the frontmatter, and does not resolve the
-  // "@" alias for islands.
-  const up = "../".repeat(page.path.split("/").length + 2);
-  if (demo)
-    lines.push(
-      "<script>",
-      `import Demo from "${up}components/${demos[demo]}.vue" with { island: "visible" };`,
-      "</script>",
-      "",
-    );
-  lines.push("---");
+  const lines = ["---"];
   for (const [key, value] of Object.entries(frontmatter))
     lines.push(`${key}: ${JSON.stringify(value)}`);
-  lines.push("---", "");
-  if (demo) lines.push("<Demo />", "");
-  lines.push(renderPage(page, { framework, base, target: "site" }));
+  lines.push("---", "", renderPage(page, { framework, base, target: "site" }));
+  // apps/demos builds it from the code on this page. The frame keeps the
+  // guide's CSS and keys apart from the site's own.
+  if (hasDemo(docs, page))
+    lines.push(
+      "",
+      "## Live demo",
+      "",
+      "This runs the code on this page.",
+      "",
+      `<iframe class="live-demo" title="Live demo: ${title.replaceAll('"', "&quot;")}" src="/demos${base}/${page.path}" loading="lazy"></iframe>`,
+      "",
+    );
   return lines.join("\n");
 }
 
@@ -136,7 +128,8 @@ const heads: Record<string, object> = {
 
 for (const library of libraries) {
   const { slug } = library;
-  const { config, pages } = await readLibrary(library);
+  const docs = await readLibrary(library);
+  const { config, pages } = docs;
   const pagesDir = join(site, "pages", slug);
   const publicDir = join(site, "public", slug);
   await rm(pagesDir, { recursive: true, force: true });
@@ -187,7 +180,7 @@ for (const library of libraries) {
       const { title, description } = page.frontmatter;
       await write(
         join(pagesDir, framework, `${path}.md`),
-        sitePage(page, slug, framework),
+        sitePage(docs, page, slug, framework),
       );
       await write(
         join(publicDir, framework, `${path}.md`),

@@ -1,6 +1,7 @@
 ---
 title: Resolve conflicts
 description: Decide what happens when local and remote edits meet.
+buildsOn: [getting-started/quick-start, backends/custom]
 ---
 
 ## What is a conflict?

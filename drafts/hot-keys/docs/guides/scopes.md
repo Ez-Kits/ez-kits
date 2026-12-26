@@ -130,51 +130,83 @@ function Editor() {
 
 Get the manager when no element fits, for example to give an open dialog its own hot keys.
 
-```tsx framework=react file=Editor.tsx {7,11}
-import { useHotKeysManagerContext } from "@ez-kits/hot-keys-react";
+```tsx framework=react file=Editor.tsx {8,12}
+import { useHotKeys, useHotKeysManagerContext } from "@ez-kits/hot-keys-react";
 
 function Editor() {
   const hotKeysManager = useHotKeysManagerContext();
 
   function openDialog() {
+    showDialog();
     hotKeysManager.activateScope("dialog");
   }
-
   function closeDialog() {
+    hideDialog();
     hotKeysManager.deactivateScope();
   }
+
+  useHotKeys({
+    scopeName: "dialog",
+    hotKeys: {
+      escape: () => closeDialog(),
+    },
+  });
+
+  return <button onClick={openDialog}>Open dialog</button>;
 }
 ```
 
-```vue framework=vue file=Editor.vue {7,11}
+```vue framework=vue file=Editor.vue {8,12}
 <script setup lang="ts">
-import { useInjectHotKeysManager } from "@ez-kits/hot-keys-vue";
+import { useHotKeys, useInjectHotKeysManager } from "@ez-kits/hot-keys-vue";
 
 const hotKeysManager = useInjectHotKeysManager();
 
 function openDialog() {
+  showDialog();
   hotKeysManager.activateScope("dialog");
 }
-
 function closeDialog() {
+  hideDialog();
   hotKeysManager.deactivateScope();
 }
+
+useHotKeys({
+  scopeName: "dialog",
+  hotKeys: {
+    escape: () => closeDialog(),
+  },
+});
 </script>
+
+<template>
+  <button @click="openDialog">Open dialog</button>
+</template>
 ```
 
-```tsx framework=solid file=Editor.tsx {7,11}
-import { useHotKeysManagerContext } from "@ez-kits/hot-keys-solid";
+```tsx framework=solid file=Editor.tsx {8,12}
+import { useHotKeys, useHotKeysManagerContext } from "@ez-kits/hot-keys-solid";
 
 function Editor() {
   const hotKeysManager = useHotKeysManagerContext();
 
   function openDialog() {
+    showDialog();
     hotKeysManager.activateScope("dialog");
   }
-
   function closeDialog() {
+    hideDialog();
     hotKeysManager.deactivateScope();
   }
+
+  useHotKeys({
+    scopeName: "dialog",
+    hotKeys: {
+      escape: () => closeDialog(),
+    },
+  });
+
+  return <button onClick={openDialog}>Open dialog</button>;
 }
 ```
 

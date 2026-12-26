@@ -1,6 +1,7 @@
 ---
 title: Options
 description: Change how one hot key, or all of them, behave.
+buildsOn: [guides/global]
 ---
 
 To set options for a hot key, pass an object with a `handler` instead of a function.
@@ -178,35 +179,45 @@ app.use(hotKeysPlugin({ mode: "unified" }));
 
 Call `disable` on the manager, and `enable` to turn them back on.
 
-```tsx framework=react file=Editor.tsx {6,7}
+```tsx framework=react file=Editor.tsx {8,9}
 import { useHotKeysManagerContext } from "@ez-kits/hot-keys-react";
 
 function Editor() {
   const hotKeysManager = useHotKeysManagerContext();
 
-  hotKeysManager.disable();
-  hotKeysManager.enable();
+  return (
+    <>
+      <button onClick={() => hotKeysManager.disable()}>Turn off</button>
+      <button onClick={() => hotKeysManager.enable()}>Turn on</button>
+    </>
+  );
 }
 ```
 
-```vue framework=vue file=Editor.vue {6,7}
+```vue framework=vue file=Editor.vue {8,9}
 <script setup lang="ts">
 import { useInjectHotKeysManager } from "@ez-kits/hot-keys-vue";
 
 const hotKeysManager = useInjectHotKeysManager();
-
-hotKeysManager.disable();
-hotKeysManager.enable();
 </script>
+
+<template>
+  <button @click="hotKeysManager.disable()">Turn off</button>
+  <button @click="hotKeysManager.enable()">Turn on</button>
+</template>
 ```
 
-```tsx framework=solid file=Editor.tsx {6,7}
+```tsx framework=solid file=Editor.tsx {8,9}
 import { useHotKeysManagerContext } from "@ez-kits/hot-keys-solid";
 
 function Editor() {
   const hotKeysManager = useHotKeysManagerContext();
 
-  hotKeysManager.disable();
-  hotKeysManager.enable();
+  return (
+    <>
+      <button onClick={() => hotKeysManager.disable()}>Turn off</button>
+      <button onClick={() => hotKeysManager.enable()}>Turn on</button>
+    </>
+  );
 }
 ```

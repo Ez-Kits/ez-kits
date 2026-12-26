@@ -1,6 +1,7 @@
 ---
 title: Durable Objects
 description: Run your own sync server on Cloudflare.
+buildsOn: [getting-started/quick-start]
 ---
 
 `@ez-kits/sync-durable-object` syncs your collections with a **Durable Object per scope**: one object, with its own SQLite database, per user (or team, or document). You own the server code. The object stores your rows in tables made from the same Drizzle schema the app uses, checks every write's revision, and sends live changes to every open device over a WebSocket.

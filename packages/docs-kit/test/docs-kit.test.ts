@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { checkDocs, loadDocs, renderPage } from "../src/index.ts";
+import { checkDocs, loadDocs, pageSections, renderPage } from "../src/index.ts";
 
 const config = {
   name: "Demo",
@@ -24,6 +24,8 @@ const config = {
 const head = "---\ntitle: A\ndescription: About A.\n---\n\n";
 
 async function docs(files: Record<string, string>, extra: object = {}) {
+  // Every guide needs a demo. Only the tests about that leave it out.
+  for (const name of ["a", "b", "c"]) files = { [`demos/guides/${name}/demo.ts`]: "", ...files };
   const dir = await mkdtemp(join(tmpdir(), "docs-kit-"));
   await writeFile(
     join(dir, "docs.json"),
@@ -185,5 +187,29 @@ test("reports a highlight without a page for every framework", async () => {
     [
       'docs.json:1 The highlight "Two" links to guides/b, which does not exist for React.',
     ],
+  );
+});
+
+test("a guide needs a live demo, or says that it has none", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "docs-kit-"));
+  await writeFile(join(dir, "docs.json"), JSON.stringify(config));
+  await mkdir(join(dir, "guides"));
+  const write = (top: string) => writeFile(join(dir, "guides/a.md"), head.replace("\n---\n", `\n${top}---\n`));
+  const found = async () => (await checkDocs(dir)).map(({ message }) => message);
+
+  await write("");
+  assert.match((await found())[0]!, /needs a live demo in demos\/guides\/a\/demo\.ts/);
+  await write("demo: false\n");
+  assert.deepEqual(await found(), []);
+  await write("demo: false\nbuildsOn: [guides/z]\n");
+  assert.match((await found())[0]!, /buildsOn lists guides\/z/);
+});
+
+test("code is grouped by heading and framework", async () => {
+  const text = `${head}\`\`\`ts\n0\n\`\`\`\n\n## Step 1: don't\n\n${both}\n`;
+  const page = (await loadDocs(await docs({ "guides/a.md": text }))).docs!.pages.get("guides/a")!;
+  assert.deepEqual(
+    pageSections(page, "react").map(({ id, blocks }) => [id, ...blocks.map(({ file, code }) => [file, code])]),
+    [["start", [undefined, "0"]], ["step-1-dont", ["A.tsx", "r"]]],
   );
 });

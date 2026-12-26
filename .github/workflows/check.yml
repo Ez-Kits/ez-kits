@@ -22,3 +22,5 @@ jobs:
       - run: pnpm --filter @ez-kits/site sync
       - run: pnpm check
       - run: pnpm build
+      # Opens every live demo in Chrome and does what its guide says.
+      - run: pnpm test:demos

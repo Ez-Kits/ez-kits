@@ -1,6 +1,7 @@
 ---
 title: Collections and writes
 description: Define collections, and insert, update or delete records.
+buildsOn: [getting-started/quick-start]
 ---
 
 A **collection** is a kind of record your app syncs, such as `todos` or `projects`. Each collection is backed by one table and has a **primary key**. You define collections once and pass them to both the DB adapter and the sync client.
@@ -50,7 +51,7 @@ export const todosCollection = defineTypeOrmCollection({
 List the key fields in `primaryField`. The key is then an object of those fields:
 
 ```ts
-// Drizzle: the key is a table constraint, so primaryField is required.
+// With Drizzle, the key is a table constraint, so primaryField is required.
 export const listItems = sqliteTable(
   "list_items",
   { listId: text().notNull(), position: integer().notNull(), label: text().notNull() },
@@ -61,18 +62,25 @@ export const itemsCollection = defineDrizzleCollection({
   table: listItems,
   primaryField: ["listId", "position"],
 });
+```
 
-// TypeORM: two @PrimaryColumn()s, listed in primaryField in any order.
+With TypeORM, mark two `@PrimaryColumn()`s and list them in any order:
+
+```ts
 export const itemsCollection = defineTypeOrmCollection({
   name: "items",
   entity: ListItem,
   primaryField: ["listId", "position"],
 });
+```
 
+Then pass every key field where a single key would go:
+
+```ts
 const { items } = client.collections;
-await items.update({ listId: "l1", position: 1, label: "Eggs" }); // every key field is required
-await items.delete({ listId: "l1", position: 1 });
+await items.update({ listId: "l1", position: 1, label: "Eggs" });
 const item = await items.get({ listId: "l1", position: 1 });
+await items.delete({ listId: "l1", position: 1 });
 ```
 
 - The outbox identifies a record by its key values as a JSON array, in `primaryField` order (`'["l1",1]'`). **Do not reorder `primaryField` while writes are pending**: they would no longer match their records.

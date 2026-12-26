@@ -1,6 +1,7 @@
 ---
 title: Another database engine
 description: Write a DB storage for an engine that is not included.
+buildsOn: [getting-started/quick-start]
 ---
 
 Want to run Ez Sync on a database engine it does not ship with, such as `node:sqlite` or a native SQLite in Electron? You almost never need to write a whole `DBStorage`. Write a small **DB engine** instead, and let Ez Sync's built-in storage handle transactions, tabs and leader election for you.
@@ -53,7 +54,7 @@ Release everything: file handles, locks, workers. In the browser, the **next lea
 
 Node 24+ ships a SQLite engine, `node:sqlite`. This engine wraps it:
 
-```ts file=node-sqlite-engine.ts
+```ts file=src/node-sqlite-engine.ts
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import type { DBEngine, DBQuery, DBQueryResult } from "@ez-kits/sync-client-core";
 

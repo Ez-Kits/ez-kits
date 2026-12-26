@@ -1,6 +1,7 @@
 ---
 title: Cloud Firestore
 description: Sync collections with Cloud Firestore.
+buildsOn: [getting-started/quick-start]
 ---
 
 `@ez-kits/sync-client-firebase/sync-firestore` syncs your collections with Cloud Firestore. Each local record becomes one Firestore document.

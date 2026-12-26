@@ -183,9 +183,9 @@ The other operations work the same way:
 
 ```ts
 await client.collections.todos.update({ id, completed: true, updatedAt: Date.now() }); // only the fields you pass change
-await client.collections.todos.delete(id);
 const todo = await client.collections.todos.get(id);
 const all = await client.collections.todos.getMany();
+await client.collections.todos.delete(id);
 ```
 
 > [!WARNING]

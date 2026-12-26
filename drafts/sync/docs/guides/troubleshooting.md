@@ -1,6 +1,7 @@
 ---
 title: Fix common problems
 description: Find an error message or a symptom, and what to do about it.
+demo: false
 ---
 
 Find your symptom or error name below.

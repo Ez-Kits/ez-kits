@@ -50,7 +50,9 @@ await drawShareImages(cards, out);
 const files = (await readdir(out, { recursive: true })).map((file) =>
   file.replaceAll("\\", "/"),
 );
-const html = files.filter((file) => file.endsWith(".html"));
+// The live demos are parts of a page, not pages of their own.
+const demos = files.filter((file) => /^demos\/.*\.html$/.test(file));
+const html = files.filter((file) => file.endsWith(".html") && !demos.includes(file));
 const urls = html
   .filter((file) => file !== "404.html")
   .map((file) => `/${file.replace(/(^|\/)index\.html$|\.html$/, "")}`)
@@ -87,7 +89,8 @@ await Promise.all(
 
 const { index } = await createIndex();
 if (!index) throw new Error("Could not start the search index.");
-const { page_count } = await index.addDirectory({ path: out });
+const { errors, page_count } = await index.addDirectory({ path: out });
+if (errors.length > 0) throw new Error(errors.join("\n"));
 await index.writeFiles({ outputPath: join(out, "pagefind") });
 await close();
 
@@ -103,6 +106,7 @@ for (const file of html) {
 const known = new Set([
   ...urls,
   ...files.map((file) => `/${file}`),
+  ...demos.map((file) => `/${file.slice(0, -5)}`),
   ...redirects.map(([from]) => from),
 ]);
 const broken: string[] = [];
@@ -138,5 +142,5 @@ if (broken.length > 0)
   throw new Error(`Broken links or tags:\n${[...new Set(broken)].join("\n")}`);
 
 console.log(
-  `Finished ${urls.length} pages: ${page_count} in the search index, all links work.`,
+  `Finished ${urls.length} pages: ${page_count - demos.length} in the search index, all links work.`,
 );

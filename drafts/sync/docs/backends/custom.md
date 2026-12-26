@@ -1,6 +1,7 @@
 ---
 title: Your own backend
 description: Write a sync adapter for a backend of your own.
+buildsOn: [getting-started/quick-start]
 ---
 
 A **sync adapter** connects Ez Sync to a backend. It is an object with two functions:
@@ -97,7 +98,7 @@ POST /sync
 
 The cursor is an opaque string from the server, for example the last change's sequence number. The adapter polls for changes. A WebSocket or server-sent events version has the same shape: open the connection in `pull`, call `commitChanges` per message, close it in the cleanup.
 
-```ts file=rest-sync-adapter.ts
+```ts file=src/rest-sync-adapter.ts
 import {
   PushRejectedError,
   type ChangeBusEventDataMapFromCollectionConfigMap,
@@ -163,10 +164,11 @@ export function createRestSyncAdapter<C extends CollectionConfigMap>(
   return {
     // Pushed the events of these collections only.
     collections,
-    pull({ checkpoint, commitChanges, onError }) {
+    pull({ checkpoint, commitChanges, onCaughtUp, onError }) {
       // Pull rule 1: start from the checkpoint Ez Sync hands over.
       const cursors = { ...checkpoint } as Partial<Record<N, RestCheckpoint>>;
       let stopped = false;
+      let caughtUp = false;
       let timer: ReturnType<typeof setTimeout> | undefined;
 
       const pollOnce = async () => {
@@ -193,7 +195,11 @@ export function createRestSyncAdapter<C extends CollectionConfigMap>(
           if (!stopped) onError?.(error);
           return;
         }
-        if (!stopped) timer = setTimeout(loop, pollIntervalMs);
+        if (stopped) return;
+        // Pull rule 6: everything the server had is delivered.
+        if (!caughtUp) onCaughtUp?.();
+        caughtUp = true;
+        timer = setTimeout(loop, pollIntervalMs);
       };
       void loop();
 
@@ -269,7 +275,7 @@ A factory that is not given the configs cannot infer the types: TypeScript check
 
 An in-memory adapter: it records pushes and lets a test deliver remote changes.
 
-```ts file=memory-sync-adapter.ts
+```ts file=src/memory-sync-adapter.ts
 import type { ChangeBusEvent, ChangeBusEventDataMap, SyncAdapter } from "@ez-kits/sync-client-core";
 
 export function createMemorySyncAdapter<C extends ChangeBusEventDataMap>() {
@@ -284,9 +290,10 @@ export function createMemorySyncAdapter<C extends ChangeBusEventDataMap>() {
     emit(changes) {
       for (const listener of listeners) listener(changes);
     },
-    pull({ commitChanges }) {
+    pull({ commitChanges, onCaughtUp }) {
       const listener = (changes: ChangeBusEvent<C>[]) => commitChanges({ changes, checkpoint: {} });
       listeners.add(listener);
+      onCaughtUp?.();
       return () => void listeners.delete(listener);
     },
     async push({ events, commitChanges }) {

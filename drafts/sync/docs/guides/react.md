@@ -1,9 +1,10 @@
 ---
 title: Use it with React
 description: Add the provider, and read data with a hook.
+buildsOn: [getting-started/quick-start, backends/custom]
 ---
 
-`@ez-kits/sync-client-react` gives you a provider and two hooks.
+`@ez-kits/sync-client-react` gives you a provider and four hooks.
 
 ```bash
 npm install @ez-kits/sync-client-react
@@ -16,12 +17,18 @@ npm install @ez-kits/sync-client-react
 ```ts file=src/sync.ts
 import { createSyncClientReact } from "@ez-kits/sync-client-react";
 
-export const { syncClient, SyncClientProvider, useSyncClient, useLiveQuery } =
-  createSyncClientReact({
-    collections: [todosCollection],
-    dbAdapter,
-    syncAdapter, // optional
-  });
+export const {
+  syncClient,
+  SyncClientProvider,
+  useSyncClient,
+  useLiveQuery,
+  usePendingWrites,
+  usePullState,
+} = createSyncClientReact({
+  collections: [todosCollection],
+  dbAdapter,
+  syncAdapter, // optional
+});
 ```
 
 Wrap your app in the provider:
@@ -44,6 +51,8 @@ createRoot(document.getElementById("root")!).render(
 | `SyncClientProvider` | A provider component. Hooks must be used inside it.                                  |
 | `useSyncClient()`    | Returns the client inside a component.                                               |
 | `useLiveQuery(opts)` | Runs a live query and returns `{ data, isPending, error }`.                          |
+| `usePendingWrites()` | Follows the writes that the backend has not confirmed yet.                           |
+| `usePullState()`     | Follows the first download.                                                          |
 
 ## Read data with `useLiveQuery`
 
@@ -161,13 +170,13 @@ function SyncLine() {
 `usePullState` follows the pull (see [First sync and pull state](syncing.md#first-sync-and-pull-state)). Render as soon as data is `available`, never block on `caughtUp`:
 
 ```tsx
-function Sessions() {
-  const { available, hasRemoteData, caughtUp, progress } = usePullState(["sessions"]);
+function Todos() {
+  const { available, hasRemoteData, caughtUp, progress } = usePullState(["todos"]);
   if (!available) return <Spinner />;
   if (hasRemoteData === false) return <Onboarding />;
   return (
     <>
-      <SessionList /> {/* a live query: fills in as the pull commits */}
+      <OpenTodos search="" /> {/* a live query: fills in as the pull commits */}
       {!caughtUp && progress.total !== undefined && (
         <small>
           Downloading {progress.pulled} of {progress.total}…
@@ -190,7 +199,7 @@ export const { SyncClientProvider, useSyncClient, useLiveQuery } = createScopedS
     const dbStorage = createSqlJsDBStorage({
       key: `todos:${uid}`, // tabs of the same user share this database
       engineOptions: { indexedDBName: `todos-sqljs:${uid}` },
-      worker: () => new Worker(new URL("./worker.ts", import.meta.url), { type: "module" }),
+      worker: () => new Worker(new URL("./db/worker.ts", import.meta.url), { type: "module" }),
     });
     return {
       collections: [todosCollection],

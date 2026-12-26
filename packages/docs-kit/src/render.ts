@@ -135,17 +135,22 @@ export const appliesTo = (line: Line, framework: string) =>
 export const slugify = (text: string) =>
   encodeURIComponent(text.trim().toLowerCase().replace(/\s+/g, "-"));
 
+/** The id of a heading, or undefined for other text. Adds the id to `seen`. */
+export function headingOf(text: string, seen: Set<string>): string | undefined {
+  const match = /^#{1,6}\s+(.*?)(?:\s*\{#([^}]+)\})?\s*#*$/.exec(text);
+  if (!match) return;
+  const base = match[2] ?? slugify(match[1]!.replace(/[`*]/g, ""));
+  let id = base;
+  for (let n = 1; seen.has(id); n++) id = `${base}-${n}`;
+  seen.add(id);
+  return id;
+}
+
 export function headingIds(lines: Line[], framework: Framework): string[] {
   const seen = new Set<string>();
-  for (const line of lines) {
-    if (line.type !== "text" || !appliesTo(line, framework)) continue;
-    const match = /^#{1,6}\s+(.*?)(?:\s*\{#([^}]+)\})?\s*#*$/.exec(line.text);
-    if (!match) continue;
-    const base = match[2] ?? slugify(match[1]!.replace(/[`*]/g, ""));
-    let id = base;
-    for (let n = 1; seen.has(id); n++) id = `${base}-${n}`;
-    seen.add(id);
-  }
+  for (const line of lines)
+    if (line.type === "text" && appliesTo(line, framework))
+      headingOf(line.text, seen);
   return [...seen];
 }
 

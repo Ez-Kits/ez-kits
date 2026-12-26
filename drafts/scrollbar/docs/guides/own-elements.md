@@ -1,6 +1,7 @@
 ---
 title: Use your own elements
 description: Write the track and the thumb yourself, and let the library run them.
+buildsOn: [guides/placement]
 ---
 
 ## Connect your elements

@@ -1,6 +1,7 @@
 ---
 title: Choose a storage engine
 description: Compare sql.js, SQLite WASM, wa-sqlite and PGlite, and set one up.
+buildsOn: [getting-started/quick-start]
 ---
 
 The storage engine is the real database in the browser. Ez Sync ships four. All of them run in a Web Worker, share one database across tabs, and keep data between visits.
@@ -33,7 +34,7 @@ The `key` option names the database: every tab with the same key shares it. `eng
 
 ## sql.js
 
-```ts file=db/worker.ts
+```ts file=src/db/worker.ts
 import { startDBStorageWorker } from "@ez-kits/sync-client-core";
 import {
   destroySqlJsDatabase,
@@ -53,7 +54,7 @@ startDBStorageWorker<SqlJsEngineOptions>({
 });
 ```
 
-```ts file=db/storage.ts
+```ts file=src/db/storage.ts
 import { createSqlJsDBStorage } from "@ez-kits/sync-client-storage-sqljs";
 
 export const dbStorage = createSqlJsDBStorage({
@@ -75,7 +76,7 @@ Use it with `createDrizzleSqliteDBAdapter` or `createTypeOrmSqliteDBAdapter`.
 
 The official SQLite build, saved to the Origin Private File System (OPFS) with the `opfs-sahpool` driver. It needs **no** special HTTP headers.
 
-```ts file=db/worker.ts
+```ts file=src/db/worker.ts
 import { startDBStorageWorker } from "@ez-kits/sync-client-core";
 import {
   destroySqliteWasmDatabase,
@@ -94,7 +95,7 @@ startDBStorageWorker<SqliteWasmEngineOptions>({
 });
 ```
 
-```ts file=db/storage.ts
+```ts file=src/db/storage.ts
 import { createSqliteWasmDBStorage } from "@ez-kits/sync-client-storage-sqlite-wasm";
 
 export const dbStorage = createSqliteWasmDBStorage({
@@ -126,7 +127,7 @@ Use it with `createDrizzleSqliteDBAdapter` or `createTypeOrmSqliteDBAdapter`.
 
 [wa-sqlite](https://github.com/powersync-ja/wa-sqlite), saved to OPFS (`OPFSCoopSyncVFS`) or IndexedDB (`IDBBatchAtomicVFS`). Both write only the pages that changed, and neither needs special HTTP headers.
 
-```ts file=db/worker.ts
+```ts file=src/db/worker.ts
 import { startDBStorageWorker } from "@ez-kits/sync-client-core";
 import {
   destroyWaSqliteDatabase,
@@ -145,7 +146,7 @@ startDBStorageWorker<WaSqliteEngineOptions>({
 });
 ```
 
-```ts file=db/storage.ts
+```ts file=src/db/storage.ts
 import { createWaSqliteDBStorage } from "@ez-kits/sync-client-storage-wa-sqlite";
 
 export const dbStorage = createWaSqliteDBStorage({
@@ -182,7 +183,7 @@ Use it with `createDrizzleSqliteDBAdapter` or `createTypeOrmSqliteDBAdapter`.
 
 Postgres compiled to WebAssembly.
 
-```ts file=db/worker.ts
+```ts file=src/db/worker.ts
 import { startDBStorageWorker } from "@ez-kits/sync-client-core";
 import {
   destroyPGliteDatabase,
@@ -201,7 +202,7 @@ startDBStorageWorker<PGliteEngineOptions>({
 });
 ```
 
-```ts file=db/storage.ts
+```ts file=src/db/storage.ts
 import { createPGliteDBStorage } from "@ez-kits/sync-client-storage-pglite";
 
 export const dbStorage = createPGliteDBStorage({

@@ -1,3 +1,4 @@
+import { demoFile, hasDemo } from "./demo.ts";
 import { type Docs, type DocsPage, loadDocs, type Problem } from "./load.ts";
 import {
   appliesTo,
@@ -28,6 +29,7 @@ export async function checkDocs(dir: string): Promise<Problem[]> {
       for (const error of errors) report(error.line, error.message);
       checkBlocks(page, lines, report);
       checkLinks(docs, page, lines, (path) => parsed.get(path)!.lines, report);
+      checkDemo(docs, page, problems);
     }
   }
   return problems.sort(
@@ -87,6 +89,29 @@ function checkSidebar({ config, pages }: Docs, problems: Problem[]) {
         line: 1,
         message: `The redirect from ${from} goes to ${to}, which does not exist.`,
       });
+}
+
+/** A guide that nobody runs goes wrong without anyone noticing. */
+function checkDemo(docs: Docs, page: DocsPage, problems: Problem[]) {
+  const report = (message: string) =>
+    problems.push({ file: page.file, line: 1, message });
+  const { demo, buildsOn = [] } = page.frontmatter;
+  if (page.path.startsWith("guides/") && demo !== false && !hasDemo(docs, page))
+    report(
+      `This guide needs a live demo in ${demoFile(page)}. Write "demo: false" at the top if it has no code to run.`,
+    );
+  if (demo === false && hasDemo(docs, page))
+    report(`"demo: false" is at the top, but ${demoFile(page)} exists.`);
+  for (const path of buildsOn) {
+    const other = docs.pages.get(path);
+    if (!other) report(`buildsOn lists ${path}, which does not exist.`);
+    else
+      for (const name of page.frameworks)
+        if (!other.frameworks.includes(name))
+          report(
+            `buildsOn lists ${path}, which ${frameworkNames[name]} does not have.`,
+          );
+  }
 }
 
 function checkBlocks(page: DocsPage, lines: Line[], report: Report) {

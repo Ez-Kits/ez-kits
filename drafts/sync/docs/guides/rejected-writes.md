@@ -1,6 +1,7 @@
 ---
 title: Handle refused writes
 description: What happens to a write that the backend refuses.
+buildsOn: [getting-started/quick-start, backends/custom]
 ---
 
 Sometimes the backend **refuses** a write for good: security rules deny it, validation fails, or the user is signed out. Sending the same write again would fail again.

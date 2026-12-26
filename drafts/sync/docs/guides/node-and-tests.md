@@ -1,6 +1,7 @@
 ---
 title: Use it in Node.js and tests
 description: Run without a worker, in scripts and unit tests.
+buildsOn: [getting-started/quick-start]
 ---
 
 In the browser, the database runs in a worker shared by all tabs. In Node.js scripts, unit tests, Electron main processes or any single-context app, you can skip the worker and run the engine **in the current context** with `createLocalDBStorage`. Everything else (DB adapter, sync client, sync adapter) stays the same.
@@ -42,14 +43,14 @@ const dbStorage = createLocalDBStorage({
 
 A test for code that uses the sync client, with an in-memory database and no backend:
 
-```ts file=todos.test.ts
+```ts file=src/todos.test.ts
 import { afterEach, expect, test } from "vitest";
 import { createLocalDBStorage, createSyncClient } from "@ez-kits/sync-client-core";
 import { defineDrizzleCollection } from "@ez-kits/sync-client-drizzle-adapter";
 import { createDrizzleSqliteDBAdapter } from "@ez-kits/sync-client-drizzle-adapter/sqlite";
 import { openSqlJsEngine } from "@ez-kits/sync-client-storage-sqljs/worker";
-import { todos } from "../src/db/schema";
-import { migrate } from "../src/db/migrations";
+import { todos } from "./db/schema";
+import { migrate } from "./db/migrations";
 
 const todosCollection = defineDrizzleCollection({ name: "todos", table: todos });
 

@@ -1,6 +1,7 @@
 ---
 title: Upgrade to 0.5
 description: What changes when you move from 0.4.
+demo: false
 ---
 
 From 0.5, the sync engine of `@ez-kits/sync-client-core` is written in Rust and ships as WebAssembly inside the package. The same engine powers the native [`ezsync`](https://github.com/Ez-Kits/sync/blob/main/crates/ezsync/README.md) crate. For most apps the upgrade is a version bump: collections, writes, queries, `startSync`, conflict resolution, the adapters and the storage engines keep their API and their types.

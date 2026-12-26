@@ -1,7 +1,7 @@
 ---
 title: Key sequences
 description: Run an action when keys are pressed one after another.
-demo: key-sequence
+buildsOn: [guides/scopes]
 ---
 
 ## Write a sequence

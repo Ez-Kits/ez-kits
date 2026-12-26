@@ -61,24 +61,3 @@
   --lift: 0 24px 60px rgb(30 50 110 / 0.12);
   color-scheme: light;
 }
-
-@theme inline {
-  --color-*: initial;
-  --color-ground: var(--ground);
-  --color-panel: var(--panel);
-  --color-code: var(--code);
-  --color-glass: var(--glass);
-  --color-ink: var(--ink);
-  --color-soft: var(--soft);
-  --color-line: var(--line);
-  --color-green: var(--green);
-  --color-on-green: var(--on-green);
-  --color-bolt: var(--bolt);
-  --color-on-bolt: var(--on-bolt);
-  --font-sans: "Archivo Variable", sans-serif;
-  --font-mono: "JetBrains Mono Variable", monospace;
-  --breakpoint-*: initial;
-  --breakpoint-md: 821px;
-  --breakpoint-lg: 1081px;
-  --shadow-lift: var(--lift);
-}

@@ -1,6 +1,7 @@
 ---
 title: Choose the direction
 description: Show a vertical scrollbar, a horizontal one, or both.
+buildsOn: [getting-started/installation]
 ---
 
 The examples here build on the styles from [Installation](../getting-started/installation.md#add-the-styles).
@@ -97,7 +98,81 @@ A horizontal track lies along the bottom, and its thumb uses the size as a width
 
 ## Show both
 
-Pass an object to `vertical` and to `horizontal`, each with its own classes. Leave some room at the end of each track, so that they do not cross in the corner:
+Pass an object to `vertical` and to `horizontal`, each with its own classes.
+
+```tsx framework=react file=Board.tsx {9,13}
+import { ScrollBar } from "@ez-kits/scrollbar-react";
+import "./scrollbar.css";
+
+export function Board() {
+  return (
+    <ScrollBar
+      className="scroll-area"
+      scrollerProps={{ className: "scroller" }}
+      vertical={{
+        trackProps: { className: "track" },
+        thumbProps: { className: "thumb" },
+      }}
+      horizontal={{
+        trackProps: { className: "track-horizontal" },
+        thumbProps: { className: "thumb-horizontal" },
+      }}
+    >
+      <div style={{ width: 2000, height: 1000 }}>A very large picture</div>
+    </ScrollBar>
+  );
+}
+```
+
+```vue framework=vue file=Board.vue {10,14}
+<script setup lang="ts">
+import { ScrollBar } from "@ez-kits/scrollbar-vue";
+import "./scrollbar.css";
+</script>
+
+<template>
+  <ScrollBar
+    class="scroll-area"
+    :scroller-props="{ class: 'scroller' }"
+    :vertical="{
+      trackProps: { class: 'track' },
+      thumbProps: { class: 'thumb' },
+    }"
+    :horizontal="{
+      trackProps: { class: 'track-horizontal' },
+      thumbProps: { class: 'thumb-horizontal' },
+    }"
+  >
+    <div style="width: 2000px; height: 1000px">A very large picture</div>
+  </ScrollBar>
+</template>
+```
+
+```tsx framework=solid file=Board.tsx {9,13}
+import { ScrollBar } from "@ez-kits/scrollbar-solid";
+import "./scrollbar.css";
+
+export function Board() {
+  return (
+    <ScrollBar
+      class="scroll-area"
+      scrollerProps={{ class: "scroller" }}
+      vertical={{
+        trackProps: { class: "track" },
+        thumbProps: { class: "thumb" },
+      }}
+      horizontal={{
+        trackProps: { class: "track-horizontal" },
+        thumbProps: { class: "thumb-horizontal" },
+      }}
+    >
+      <div style={{ width: "2000px", height: "1000px" }}>A very large picture</div>
+    </ScrollBar>
+  );
+}
+```
+
+Leave some room at the end of each track, so that they do not cross in the corner:
 
 ```css file=scrollbar.css
 .track {

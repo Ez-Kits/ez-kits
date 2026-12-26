@@ -4,8 +4,9 @@
   "type": "module",
   "scripts": {
     "sync": "node scripts/sync-docs.ts",
-    "dev": "pnpm sync && vite",
-    "build": "pnpm sync && vite build && node scripts/finish-build.ts",
+    "demos": "node ../demos/scripts/build.ts",
+    "dev": "pnpm sync && pnpm demos && vite",
+    "build": "pnpm sync && pnpm demos && vite build && node scripts/finish-build.ts",
     "typecheck": "vue-tsc -p ."
   },
   "dependencies": {

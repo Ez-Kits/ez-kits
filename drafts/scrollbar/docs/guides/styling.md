@@ -1,6 +1,7 @@
 ---
 title: Style the scrollbar
 description: Draw the track and thumb with CSS, and change them on hover, drag and scroll.
+buildsOn: [getting-started/installation]
 ---
 
 The examples here use the classes from [Installation](../getting-started/installation.md).
@@ -59,11 +60,11 @@ The library adds these attributes to the track while something is true, and remo
 
 ```css file=scrollbar.css
 .track[data-is-hovering-thumb] .thumb {
-  background: dimgray;
+  background: goldenrod;
 }
 
 .track[data-is-dragging-thumb] .thumb {
-  background: black;
+  background: darkorange;
 }
 ```
 

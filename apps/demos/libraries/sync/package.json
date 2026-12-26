@@ -1,0 +1,25 @@
+{
+  "name": "@ez-kits/demos-sync",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@electric-sql/pglite": "^0.3.16",
+    "@ez-kits/sync-client-conflict-resolution": "0.1.2",
+    "@ez-kits/sync-client-core": "0.5.0",
+    "@ez-kits/sync-client-drizzle-adapter": "0.5.0",
+    "@ez-kits/sync-client-firebase": "0.5.0",
+    "@ez-kits/sync-client-react": "0.4.0",
+    "@ez-kits/sync-client-storage-pglite": "0.1.2",
+    "@ez-kits/sync-client-storage-sqlite-wasm": "0.1.2",
+    "@ez-kits/sync-client-storage-sqljs": "0.1.2",
+    "@ez-kits/sync-client-storage-wa-sqlite": "0.2.2",
+    "@ez-kits/sync-durable-object": "0.2.0",
+    "@journeyapps/wa-sqlite": "^2.0.11",
+    "@sqlite.org/sqlite-wasm": "3.54.1-build1",
+    "drizzle-orm": "1.0.0-rc.5",
+    "firebase": "^12.19.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sql.js": "^1.17.0"
+  }
+}

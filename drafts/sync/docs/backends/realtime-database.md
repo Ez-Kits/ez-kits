@@ -1,6 +1,7 @@
 ---
 title: Realtime Database
 description: Sync collections with the Firebase Realtime Database.
+buildsOn: [getting-started/quick-start]
 ---
 
 `@ez-kits/sync-client-firebase/sync-realtime-db` syncs your collections with the Firebase Realtime Database (RTDB). Each local record is one child node under the collection's path: `<collectionPath>/<recordId>`.

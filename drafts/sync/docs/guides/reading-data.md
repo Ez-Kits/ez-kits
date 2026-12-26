@@ -1,6 +1,7 @@
 ---
 title: Read data
 description: Read records, run ORM queries and keep the page up to date.
+buildsOn: [getting-started/quick-start]
 ---
 
 You have four ways to read, from simplest to most powerful.
