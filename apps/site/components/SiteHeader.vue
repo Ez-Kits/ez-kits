@@ -11,7 +11,7 @@ defineProps<{
 </script>
 
 <template>
-  <header class="bar mx-auto mt-3 flex w-[min(100%-24px,1280px)] items-center gap-x-[clamp(4px,1.6vw,20px)] py-1.5 pr-1.5 pl-[clamp(8px,3.6vw,20px)]">
+  <header class="bar mx-auto mt-3 flex w-[min(100%-24px,1280px)] items-center gap-x-[clamp(4px,1.6vw,20px)] max-[389px]:gap-x-0.5 py-1.5 pr-1.5 pl-[clamp(8px,3.6vw,20px)]">
     <a href="/" class="plain display flex items-center gap-2.5 text-[21px] tracking-[-0.01em] whitespace-nowrap">
       <SiteLogo /><span :class="{ 'sr-only md:not-sr-only': docs }">Ez Kits</span>
     </a>
@@ -46,7 +46,7 @@ defineProps<{
       <span class="sr-only md:not-sr-only">Search docs</span>
       <kbd class="ml-3 hidden font-mono text-[13px] font-medium lg:inline"><span class="keys-other">Ctrl K</span><span class="keys-mac">⌘ K</span></kbd>
     </button>
-    <button type="button" data-toggle-theme aria-label="Switch between light and dark" class="hidden size-11 place-items-center rounded-full md:grid">
+    <button type="button" data-toggle-theme aria-label="Switch between light and dark" class="grid size-11 shrink-0 place-items-center rounded-full">
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18">
         <circle cx="9" cy="9" r="7.5" fill="none" stroke="currentColor" stroke-width="2" />
         <path d="M9 1.5A7.5 7.5 0 0 1 9 16.5Z" fill="currentColor" />
@@ -57,17 +57,16 @@ defineProps<{
       data-opens="menu"
       aria-expanded="false"
       aria-controls="menu"
-      class="flex min-h-11 items-center gap-2 rounded-full border border-line px-[clamp(10px,3.4vw,16px)] text-[15px] font-[600] aria-expanded:bg-ink/10 md:hidden"
+      class="flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-line px-[clamp(10px,3.4vw,16px)] text-[15px] font-[600] aria-expanded:bg-ink/10 max-[389px]:w-11 max-[389px]:justify-center max-[389px]:px-0 md:hidden"
     >
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M1 5H15M1 11H15" />
       </svg>
-      Menu
+      <span class="max-[389px]:sr-only">Menu</span>
     </button>
   </header>
   <!-- On docs pages, the list of pages is the menu. -->
   <div v-if="!docs" id="menu" tabindex="-1" class="panel hidden flex-col gap-5">
     <SiteLinks />
-    <button type="button" data-toggle-theme class="min-h-11 rounded-full border border-line bg-glass px-4 text-base font-medium">Switch light or dark</button>
   </div>
 </template>

@@ -83,7 +83,6 @@ const step = "plain flex min-h-21 flex-[1_1_200px] flex-col justify-center round
             </ul>
           </div>
         </nav>
-        <button type="button" data-toggle-theme class="min-h-11 rounded-full border border-line bg-glass px-4 text-base font-medium md:hidden">Switch light or dark</button>
       </aside>
       <main class="min-w-0 flex-1 px-[clamp(16px,4.5vw,60px)] pt-9 pb-18" data-pagefind-body>
         <span v-for="name in searchedFor" :key="name" hidden :data-pagefind-filter="`framework:${name}`" />
