@@ -16,10 +16,16 @@ const tips = [
 </script>
 
 <template>
-  <div class="relative h-95 min-w-0 flex-[1.25_1_460px] overflow-hidden rounded-2xl border border-line bg-code shadow-lift">
+  <LibraryIntro
+    name="Scrollbar"
+    status="2.0 stable, for React, Vue and Solid"
+    href="https://github.com/Ez-Kits/scrollbar"
+    link="See Scrollbar on GitHub"
+  >A scrollbar you style yourself, identical in every browser.</LibraryIntro>
+  <div class="relative min-h-95 flex-1 overflow-hidden rounded-[22px] border border-line bg-code">
     <div
       ref="area"
-      class="no-native-bar h-full overflow-y-auto py-3.5 pr-21 pl-[clamp(20px,3vw,34px)] text-lg"
+      class="no-native-bar absolute inset-0 overflow-y-auto py-3.5 pr-21 pl-[clamp(20px,3vw,34px)] text-lg"
       tabindex="0"
       role="region"
       aria-label="Scrolling example"
@@ -29,14 +35,7 @@ const tips = [
     <VerticalScrollBar
       :container="area"
       class="absolute inset-y-4.5 right-6 w-4.5 rounded-[9px] bg-panel shadow-[inset_0_0_0_1px_var(--line)]"
-      :thumb-props="{ class: 'mx-[3px] h-(--thumb-size) translate-y-(--thumb-offset) rounded-md bg-linear-to-b from-[#ffe95c] to-green shadow-[0_0_22px_var(--thumb-glow)]' }"
+      :thumb-props="{ class: 'mx-[3px] h-(--thumb-size) translate-y-(--thumb-offset) rounded-md bg-linear-to-b from-bolt to-(--leaf) shadow-[0_0_22px_color-mix(in_srgb,var(--leaf)_50%,transparent)]' }"
     />
   </div>
-  <LibraryIntro
-    class="flex-[1_1_380px]"
-    name="Scrollbar"
-    status="2.0 stable, for React, Vue and Solid"
-    href="https://github.com/Ez-Kits/scrollbar"
-    link="See Scrollbar on GitHub"
-  >A scrollbar you style yourself, identical in every browser.</LibraryIntro>
 </template>

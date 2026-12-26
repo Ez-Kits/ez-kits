@@ -37,37 +37,35 @@ function send() {
 }
 onBeforeUnmount(() => clearTimeout(timer));
 
-const device = "min-w-0 flex-1 border border-line bg-code p-[clamp(14px,2vw,22px)] text-[clamp(14px,1.6vw,17px)] shadow-lift";
+const device = "min-w-0 flex-1 border border-line bg-code p-[clamp(14px,2vw,22px)] text-[clamp(14px,1.6vw,17px)]";
 </script>
 
 <template>
-  <div class="flex flex-[1_1_380px] flex-col gap-8">
-    <LibraryIntro
-      name="Sync"
-      status="0.4, API may still change, with React hooks"
-      href="https://github.com/Ez-Kits/sync"
-      link="See Sync on GitHub"
-    >A real SQL database in the browser. It works offline, then catches up.</LibraryIntro>
-    <div class="flex flex-wrap gap-3 font-bold">
-      <button type="button" class="min-h-12.5 rounded-xl bg-green px-5.5 text-on-green" @click="add">Add a task</button>
-      <button type="button" class="min-h-12.5 rounded-xl border border-soft px-5.5" @click="flip">{{ online ? "Go offline" : "Go online" }}</button>
-    </div>
-  </div>
-  <div class="flex min-w-0 flex-[1.25_1_460px] items-center">
-    <div :class="device" class="rounded-2xl">
+  <LibraryIntro
+    name="Sync"
+    status="0.4, API may still change, with React hooks"
+    href="https://github.com/Ez-Kits/sync"
+    link="See Sync on GitHub"
+  >A real SQL database in the browser. It works offline, then catches up.</LibraryIntro>
+  <div class="flex min-w-0">
+    <div :class="device" class="rounded-[22px]">
       <h3 class="mb-2 font-bold">Laptop</h3>
       <ul class="min-h-59">
         <li v-for="task in laptop" :key="task" class="border-b border-line py-2.75">{{ task }}</li>
       </ul>
       <p aria-live="polite" class="mt-3 text-sm text-soft">{{ waiting > 0 ? `${waiting} waiting to sync` : "All changes synced" }}</p>
     </div>
-    <div aria-hidden="true" class="wire" :class="{ online }"><span v-if="sent" :key="sent" class="spark" /></div>
-    <div :class="device" class="rounded-[26px]">
+    <div aria-hidden="true" class="wire self-center" :class="{ online }"><span v-if="sent" :key="sent" class="spark" /></div>
+    <div :class="device" class="rounded-[34px]">
       <h3 class="mb-2 font-bold">Phone</h3>
       <ul class="min-h-59">
         <li v-for="task in phone" :key="task" class="border-b border-line py-2.75">{{ task }}</li>
       </ul>
       <p aria-live="polite" class="mt-3 text-sm text-soft">{{ online ? "Up to date" : "Laptop is offline" }}</p>
     </div>
+  </div>
+  <div class="flex flex-wrap gap-2.5">
+    <button type="button" class="pill bg-ink text-ground" @click="add">Add a task</button>
+    <button type="button" class="pill pill-quiet" @click="flip">{{ online ? "Go offline" : "Go online" }}</button>
   </div>
 </template>

@@ -28,7 +28,7 @@ const pages = [
     </div>
   </div>
   <div class="relative min-w-0 flex-[1.25_1_460px]">
-    <div class="home-code overflow-hidden rounded-2xl border border-line bg-code shadow-lift">
+    <div class="home-code overflow-hidden rounded-[22px] border border-line bg-code">
       <div class="flex items-center justify-between border-b border-line p-1.5">
         <div role="group" aria-label="Framework" class="flex gap-1">
           <button
@@ -36,7 +36,7 @@ const pages = [
             :key="key"
             type="button"
             :aria-pressed="framework === key"
-            class="min-h-11 rounded-lg px-3.5 text-sm font-semibold"
+            class="min-h-11 rounded-full px-4 text-sm font-semibold"
             :class="framework === key ? 'bg-ink text-ground' : ''"
             @click="framework = key"
           >{{ name }}</button>
@@ -45,8 +45,8 @@ const pages = [
       </div>
       <pre tabindex="0"><code v-html="snippets[framework].html" /></pre>
     </div>
-    <div v-if="open" class="pop absolute inset-0 grid place-items-center rounded-2xl bg-(--veil) p-5">
-      <div class="w-[min(100%,420px)] overflow-hidden rounded-[14px] border border-bolt bg-ground shadow-[0_0_60px_rgb(255_214_10/.28)]">
+    <div v-if="open" class="pop absolute inset-0 grid place-items-center rounded-[22px] bg-(--veil) p-5">
+      <div class="w-[min(100%,420px)] overflow-hidden rounded-[20px] border border-bolt bg-ground shadow-[0_0_60px_rgb(255_214_10/.28)]">
         <div class="flex items-center justify-between border-b border-line py-1.5 pr-1.5 pl-4.5 text-soft">
           Search docs
           <button type="button" class="min-h-11 px-3.5 text-[15px] font-semibold text-ink" @click="open = false">Close</button>
@@ -55,7 +55,7 @@ const pages = [
           <li v-for="(page, index) in pages" :key="page.path">
             <a
               :href="`/hot-keys/${framework}/${page.path}`"
-              class="plain flex min-h-11 items-center rounded-lg px-3"
+              class="plain flex min-h-11 items-center rounded-xl px-3"
               :class="{ 'bg-panel font-semibold': index === 0 }"
             >{{ page.title }}</a>
           </li>

@@ -40,39 +40,40 @@ function switchTo(framework: Framework) {
   const same = theirs.find((page) => page.path === matter.page) ?? theirs[0]!;
   return `/${matter.library}/${framework}/${same.path}`;
 }
-const step = "plain flex min-h-21 flex-[1_1_200px] flex-col justify-center rounded-[14px] border border-line px-5 py-3 text-lg font-bold";
+const step = "plain flex min-h-21 flex-[1_1_200px] flex-col justify-center rounded-[20px] border border-line bg-glass px-6 py-3 text-lg font-[650] hover:border-soft";
 </script>
 
 <template>
-  <div v-if="library" class="bg-(image:--docs-sky)" :data-framework="matter.framework">
+  <div v-if="library" class="relative" :data-framework="matter.framework">
+    <div aria-hidden="true" class="sky quiet"><div class="stars" /></div>
     <SiteHeader :library="matter.library" />
-    <div class="mx-auto flex max-w-330 flex-wrap">
-      <div class="w-full px-4 pt-2 md:hidden">
-        <button type="button" data-toggle-menu aria-expanded="false" aria-controls="menu" class="min-h-11 rounded-[10px] border border-line bg-glass px-4 font-medium">{{ library.name }} menu</button>
+    <div class="relative mx-auto flex max-w-330 flex-wrap md:flex-nowrap">
+      <div class="w-full px-4 pt-5 md:hidden">
+        <button type="button" data-toggle-menu aria-expanded="false" aria-controls="menu" class="min-h-11 rounded-full border border-line bg-glass px-4 font-medium">{{ library.name }} menu</button>
       </div>
       <aside id="menu" class="side flex w-73 flex-none flex-col gap-6.5 pt-10 pr-6 pb-12 pl-[clamp(28px,4vw,48px)]">
         <p class="leading-tight font-bold">{{ library.name }}<span class="block text-[15px] font-medium text-soft">{{ library.status }}</span></p>
-        <nav aria-label="Framework" class="flex rounded-xl border border-line bg-glass p-[3px]">
+        <nav aria-label="Framework" class="flex rounded-full border border-line bg-glass p-[3px]">
           <a
             v-for="name in library.frameworks"
             :key="name"
             :href="switchTo(name)"
             :aria-current="name === matter.framework ? 'true' : undefined"
-            class="flex min-h-11 flex-1 items-center justify-center rounded-[9px] text-[15px] font-[650] no-underline"
+            class="flex min-h-11 flex-1 items-center justify-center rounded-full text-[15px] font-[650] no-underline"
             :class="name === matter.framework ? 'bg-ink text-ground hover:text-ground' : 'text-ink'"
           >{{ frameworkNames[name] }}</a>
         </nav>
         <nav :aria-label="`${library.name} pages`" class="flex flex-col gap-6.5">
           <div v-for="group in sidebar" :key="group.title">
-            <h2 class="mb-1.5 text-[17px] font-[750]">{{ group.title }}</h2>
+            <h2 class="mb-1.5 ml-1 text-base font-[650]">{{ group.title }}</h2>
             <ul>
               <li v-for="page in group.pages" :key="page.path">
                 <a
                   :href="`${base}/${page.path}`"
                   :aria-current="page.path === matter.page ? 'page' : undefined"
-                  class="-mx-3 flex min-h-10 items-center rounded-md px-3 text-base no-underline"
+                  class="-mx-3 flex min-h-10 items-center rounded-full px-4 text-base no-underline"
                   :class="[
-                    page.path === matter.page ? 'bg-panel font-bold text-ink shadow-[inset_4px_0_0_var(--bolt)]' : 'text-soft',
+                    page.path === matter.page ? 'bg-ink/10 font-[650] text-ink' : 'text-soft hover:text-ink',
                     { 'text-[15px]': group.title === 'API' },
                   ]"
                 >{{ page.title }}</a>
@@ -83,8 +84,8 @@ const step = "plain flex min-h-21 flex-[1_1_200px] flex-col justify-center round
       </aside>
       <main class="min-w-0 flex-1 px-[clamp(16px,4.5vw,60px)] pt-9 pb-18" data-pagefind-body :data-pagefind-filter="`framework:${matter.framework}`">
         <h1
-          class="display leading-[.98] text-balance [overflow-wrap:anywhere]"
-          :class="matter.page!.startsWith('api/') ? 'text-[clamp(32px,4vw,52px)]' : 'text-[clamp(50px,5.5vw,72px)]'"
+          class="title leading-[1.02] text-balance [overflow-wrap:anywhere]"
+          :class="matter.page!.startsWith('api/') ? 'text-[clamp(30px,3.7vw,46px)]' : 'text-[clamp(44px,5vw,66px)]'"
         >{{ matter.title }}</h1>
         <p class="mt-5 max-w-[44ch] text-[22px] leading-[1.45] text-balance text-soft">{{ matter.description }}</p>
         <div class="void-md"><slot /></div>
@@ -93,7 +94,7 @@ const step = "plain flex min-h-21 flex-[1_1_200px] flex-col justify-center round
           <a v-if="next" :href="`${base}/${next.path}`" :class="step" class="text-right"><span class="text-sm font-medium text-soft">Next</span>{{ next.title }}</a>
         </nav>
       </main>
-      <nav aria-label="On this page" class="hidden w-56 flex-none pt-13 pr-6 text-[15px] leading-snug lg:block">
+      <nav aria-label="On this page" class="toc hidden w-56 flex-none pt-13 pr-6 text-[15px] leading-snug lg:block">
         <template v-if="headings.length">
           <h2 class="mb-2 font-semibold">On this page</h2>
           <a v-for="heading in headings" :key="heading.slug" :href="`#${heading.slug}`" class="block py-1.5 text-soft no-underline hover:text-ink">{{ heading.text }}</a>
@@ -104,8 +105,8 @@ const step = "plain flex min-h-21 flex-[1_1_200px] flex-col justify-center round
     </div>
   </div>
   <slot v-else />
-  <footer class="border-t border-line">
-    <div class="mx-auto flex max-w-310 flex-wrap items-center justify-between gap-x-7 gap-y-3 px-[clamp(16px,4vw,36px)] py-8 text-base text-soft">
+  <footer class="horizon">
+    <div class="relative mx-auto flex max-w-310 flex-wrap items-center justify-between gap-x-7 gap-y-3 px-[clamp(16px,4vw,36px)] py-8 text-base text-soft">
       <span>Ez Kits is open source under the MIT license.</span>
       <a href="https://github.com/Ez-Kits" class="inline-flex min-h-11 items-center font-[650]">GitHub</a>
     </div>

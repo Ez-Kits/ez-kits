@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "@fontsource-variable/archivo/wght.css";
+@import "@fontsource-variable/archivo/wdth.css";
 @import "@fontsource-variable/archivo/wdth-italic.css";
 @import "@fontsource-variable/jetbrains-mono/wght.css";
 @import "@void/md/theme-content.css";
@@ -9,7 +9,7 @@
 
 @layer base {
   html {
-    scroll-padding-top: 24px;
+    scroll-padding-top: 104px;
   }
   body {
     background: var(--ground);
@@ -21,7 +21,8 @@
   a {
     color: var(--green);
     text-decoration: underline;
-    text-underline-offset: 3px;
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+    text-underline-offset: 4px;
   }
   a:hover {
     color: var(--ink);
@@ -43,9 +44,138 @@
   letter-spacing: -0.035em;
 }
 
+@utility title {
+  font-weight: 640;
+  font-stretch: 112%;
+  letter-spacing: -0.035em;
+}
+
+@utility pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 99px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+@utility pill-quiet {
+  border: 1px solid var(--line);
+  background: var(--glass);
+  color: var(--ink);
+  &:hover {
+    border-color: var(--soft);
+  }
+}
+
 @utility plain {
   color: var(--ink);
   text-decoration: none;
+}
+
+/* The sky: one galaxy at the top of a page, and stars around it. */
+.sky {
+  position: absolute;
+  inset: 0 0 auto;
+  height: max(1000px, 62vw);
+  overflow: hidden;
+  pointer-events: none;
+}
+.sky::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--galaxy) 45% 0 / max(100%, 1500px) auto no-repeat;
+  mix-blend-mode: var(--galaxy-blend);
+}
+.stars {
+  position: absolute;
+  inset: 0;
+  background: url("/stars.svg");
+  filter: var(--star-filter);
+  pointer-events: none;
+}
+.stars.twinkle {
+  background-position: 370px 210px;
+  background-size: 1300px;
+  animation: twinkle 7s ease-in-out infinite alternate;
+}
+/* Reading pages keep the sky above the text. */
+.sky.quiet {
+  height: 560px;
+  opacity: 0.6;
+  mask-image: linear-gradient(#000 25%, transparent);
+}
+.sky.quiet::before {
+  background-position: 45% -240px;
+}
+
+/* Tinted glass with a lit rim. --hue gives each library its own light. */
+.pane {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: clamp(22px, 2.6vw, 36px);
+  background:
+    radial-gradient(ellipse 70% 60% at var(--from, 85%) 0, color-mix(in srgb, var(--hue, var(--blue)) var(--hue-strength), transparent), transparent),
+    var(--pane);
+  box-shadow: var(--lift);
+  backdrop-filter: blur(14px);
+}
+.pane::before,
+.bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--rim);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+.bar {
+  position: sticky;
+  top: 12px;
+  z-index: 5;
+  border-radius: 99px;
+  background: var(--glass);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.18);
+  backdrop-filter: blur(18px) saturate(1.4);
+}
+
+/* The page ends at the edge of a planet. */
+.horizon {
+  position: relative;
+  overflow: hidden;
+  padding-top: clamp(120px, 15vw, 210px);
+}
+.horizon::before {
+  content: "";
+  position: absolute;
+  top: clamp(56px, 7vw, 100px);
+  left: 50%;
+  width: max(190vw, 1500px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 0, color-mix(in srgb, var(--leaf) 20%, var(--ground)), var(--ground) 22%);
+  box-shadow:
+    inset 0 2px 1px color-mix(in srgb, var(--leaf) 60%, #fff),
+    inset 0 14px 50px color-mix(in srgb, var(--leaf) 38%, transparent),
+    0 -6px 50px color-mix(in srgb, var(--leaf) 34%, transparent),
+    0 -20px 120px color-mix(in srgb, var(--blue) 34%, transparent);
+  transform: translateX(-50%);
+  mask-image: linear-gradient(90deg, transparent 24%, #000 45% 55%, transparent 76%);
+}
+@keyframes twinkle {
+  from {
+    opacity: 0.15;
+  }
+  to {
+    opacity: 0.9;
+  }
 }
 
 .search-dialog {
@@ -54,11 +184,11 @@
   margin: 10dvh auto auto;
   padding: 0;
   overflow: hidden;
-  border: 1px solid var(--bolt);
-  border-radius: 16px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
   background: var(--ground);
   color: var(--ink);
-  box-shadow: 0 0 80px rgb(255 214 10 / 0.22);
+  box-shadow: 0 0 0 1px rgb(255 214 10 / 0.3), 0 0 110px rgb(91 140 255 / 0.3);
 }
 .search-dialog[open] {
   display: flex;
@@ -87,7 +217,7 @@
 .search-results a {
   display: block;
   padding: 10px 14px;
-  border-radius: 10px;
+  border-radius: 14px;
   color: var(--ink);
   text-decoration: none;
 }
