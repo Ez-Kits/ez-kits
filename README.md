@@ -52,3 +52,7 @@ Text for Solid only.
 ````
 
 Add `frameworks: [vue]` at the top of a page that only some frameworks have.
+
+## Deploys
+
+Cloudflare builds every push with `npm run build`. A push to `main` goes live on ez-kits.org. A push to a pull request gets a preview link, which Cloudflare posts in a comment there.
