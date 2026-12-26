@@ -215,6 +215,13 @@ html:not([data-mac]) .keys-mac {
   padding-block: 10px;
   font-size: 17px;
 }
+/* 100vw counts the page's scrollbar, so what fills the window is a little wider than the page. */
+html {
+  overflow-x: hidden;
+}
+body {
+  overflow-x: clip;
+}
 html:has(.panel.open) {
   overflow: hidden;
 }

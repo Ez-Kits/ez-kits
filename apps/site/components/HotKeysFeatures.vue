@@ -212,7 +212,7 @@ function pressD() {
         A hot key runs once for each press. Turn on repeat for the ones that move things.
       </FeatureText>
       <div class="pane mt-8 overflow-hidden p-[clamp(20px,2.4vw,30px)]">
-        <div class="orbit" :style="{ '--at': place / last }"><span class="orbit-line" /><span class="orbit-ball" /></div>
+        <div class="orbit" :style="{ '--at': place / last }"><span class="orbit-line" /><span class="orbit-arm"><span class="orbit-ball" /></span></div>
         <div class="mt-8 flex justify-center gap-4">
           <button
             v-for="[key, name] in ([['arrowleft', 'Left'], ['arrowright', 'Right']] as const)"

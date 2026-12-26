@@ -437,24 +437,32 @@
   position: relative;
   height: 150px;
 }
-.orbit-line {
+/* The line is the top of a circle. The arm is the same circle, turned: the ball at its top stays on the line. */
+.orbit-line,
+.orbit-arm {
   position: absolute;
   inset: 28px -12% auto;
   aspect-ratio: 1;
-  border-top: 2px solid var(--lit-2);
   border-radius: 50%;
+}
+.orbit-line {
+  border-top: 2px solid var(--lit-2);
   mask-image: linear-gradient(90deg, transparent, #000 25% 75%, transparent);
+}
+.orbit-arm {
+  rotate: calc((var(--at) * 2 - 1) * 42deg);
+  transition: rotate 0.11s linear;
+  pointer-events: none;
 }
 .orbit-ball {
   position: absolute;
-  top: calc(12px + 132px * pow(var(--at) * 2 - 1, 2));
-  left: calc(2% + 85% * var(--at));
+  top: -19px;
+  left: calc(50% - 20px);
   width: 40px;
   height: 40px;
   border-radius: 50%;
   background: var(--charge);
   box-shadow: 0 0 44px var(--halo);
-  transition: top 0.11s linear, left 0.11s linear;
 }
 
 .wide-sky {
