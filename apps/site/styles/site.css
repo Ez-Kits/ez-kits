@@ -97,6 +97,12 @@
   filter: var(--star-filter);
   pointer-events: none;
 }
+/* Below the hero, only the margins keep their stars. */
+.stars.margins {
+  top: 1000px;
+  opacity: 0.6;
+  mask-image: linear-gradient(90deg, #000 0, transparent max(24px, calc(50vw - 640px)) calc(100% - max(24px, calc(50vw - 640px))), #000);
+}
 .stars.twinkle {
   background-position: 370px 210px;
   background-size: 1300px;
@@ -112,41 +118,17 @@
   background-position: 45% -240px;
 }
 
-/* Tinted glass with a lit rim. --hue gives each library its own light. */
-.pane {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border-radius: clamp(22px, 2.6vw, 36px);
-  background:
-    radial-gradient(ellipse 70% 60% at var(--from, 85%) 0, color-mix(in srgb, var(--hue, var(--blue)) var(--hue-strength), transparent), transparent),
-    var(--pane);
-  box-shadow: var(--lift);
-  backdrop-filter: blur(14px);
-}
-.pane::before,
-.bar::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  padding: 1px;
-  border-radius: inherit;
-  background: var(--rim);
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  pointer-events: none;
-}
 .bar {
   position: sticky;
   top: 12px;
   z-index: 5;
   border-radius: 99px;
   background: var(--glass);
-  box-shadow: 0 12px 40px rgb(0 0 0 / 0.18);
+  box-shadow: 0 0 0 1px var(--line), 0 12px 40px rgb(0 0 0 / 0.18);
   backdrop-filter: blur(18px) saturate(1.4);
 }
 
-/* The page ends at the edge of a planet. */
+/* The homepage ends at the edge of a planet. */
 .horizon {
   position: relative;
   overflow: hidden;
@@ -160,12 +142,8 @@
   width: max(190vw, 1500px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 0, color-mix(in srgb, var(--leaf) 20%, var(--ground)), var(--ground) 22%);
-  box-shadow:
-    inset 0 2px 1px color-mix(in srgb, var(--leaf) 60%, #fff),
-    inset 0 14px 50px color-mix(in srgb, var(--leaf) 38%, transparent),
-    0 -6px 50px color-mix(in srgb, var(--leaf) 34%, transparent),
-    0 -20px 120px color-mix(in srgb, var(--blue) 34%, transparent);
+  background: radial-gradient(circle at 50% 0, color-mix(in srgb, var(--leaf) 13%, var(--ground)), var(--ground) 20%);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--leaf) 55%, #fff), 0 -20px 120px color-mix(in srgb, var(--leaf) 16%, transparent);
   transform: translateX(-50%);
   mask-image: linear-gradient(90deg, transparent 24%, #000 45% 55%, transparent 76%);
 }
@@ -188,7 +166,7 @@
   border-radius: 24px;
   background: var(--ground);
   color: var(--ink);
-  box-shadow: 0 0 0 1px rgb(255 214 10 / 0.3), 0 0 110px rgb(91 140 255 / 0.3);
+  box-shadow: var(--lift);
 }
 .search-dialog[open] {
   display: flex;

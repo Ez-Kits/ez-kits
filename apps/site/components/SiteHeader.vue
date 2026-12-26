@@ -11,7 +11,7 @@ const links = [
 </script>
 
 <template>
-  <header class="bar mx-auto mt-3 flex w-[min(100%-24px,1280px)] items-center gap-x-[clamp(4px,1.6vw,20px)] py-1.5 pr-1.5 pl-5">
+  <header class="bar mx-auto mt-3 flex w-[min(100%-24px,1280px)] items-center gap-x-[clamp(4px,1.6vw,20px)] py-1.5 pr-1.5 pl-[clamp(8px,3.6vw,20px)]">
     <a href="/" class="plain display flex items-center gap-2.5 text-[21px] tracking-[-0.01em] whitespace-nowrap">
       <SiteLogo />Ez Kits
     </a>
@@ -29,7 +29,7 @@ const links = [
     <button
       type="button"
       data-open-search
-      class="flex min-h-11 items-center gap-2 rounded-full border border-line px-4 text-[15px] whitespace-nowrap text-soft"
+      class="flex min-h-11 items-center gap-2 rounded-full border border-line px-[clamp(8px,3.4vw,16px)] text-[15px] whitespace-nowrap text-soft"
     >
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
         <circle cx="7" cy="7" r="5" />

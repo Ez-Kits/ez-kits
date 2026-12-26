@@ -13,29 +13,54 @@ const tips = [
   "Style the track and thumb to match your app.",
   "The bar looks the same in Chrome, Firefox and Safari.",
 ];
+const looks = {
+  slim: { name: "Slim", track: "w-1.5 rounded-full", thumb: "rounded-full bg-ink" },
+  round: { name: "Round", track: "w-5 rounded-full bg-ink/12 p-1", thumb: "rounded-full bg-bolt" },
+  block: { name: "Block", track: "w-8 bg-ink/12", thumb: "grip bg-green" },
+};
+const look = ref<keyof typeof looks>("round");
 </script>
 
 <template>
-  <LibraryIntro
-    name="Scrollbar"
-    status="2.0 stable, for React, Vue and Solid"
-    href="https://github.com/Ez-Kits/scrollbar"
-    link="See Scrollbar on GitHub"
-  >A scrollbar you style yourself, identical in every browser.</LibraryIntro>
-  <div class="relative min-h-95 flex-1 overflow-hidden rounded-[22px] border border-line bg-code">
+  <div class="flex flex-col gap-10">
+    <LibraryIntro
+      name="Scrollbar"
+      href="https://github.com/Ez-Kits/scrollbar"
+      link="See Scrollbar on GitHub"
+    >A scrollbar you style yourself, identical in every browser.</LibraryIntro>
+    <div role="group" aria-label="Scrollbar style" class="flex gap-2">
+      <button
+        v-for="(option, key) in looks"
+        :key="key"
+        type="button"
+        :aria-pressed="look === key"
+        class="flex min-h-28 max-w-24 flex-1 flex-col items-center justify-between rounded-2xl border py-3 text-[15px] font-semibold"
+        :class="look === key ? 'border-ink bg-panel' : 'border-line text-soft hover:border-soft'"
+        @click="look = key"
+      >
+        <span aria-hidden="true" class="h-14" :class="option.track"><span class="block h-7" :class="option.thumb" /></span>
+        {{ option.name }}
+      </button>
+    </div>
+  </div>
+  <div class="window relative h-[clamp(400px,42vw,540px)]">
     <div
       ref="area"
-      class="no-native-bar absolute inset-0 overflow-y-auto py-3.5 pr-21 pl-[clamp(20px,3vw,34px)] text-lg"
+      class="no-native-bar absolute inset-0 overflow-y-auto py-4 pr-24 pl-[clamp(22px,3.4vw,48px)] text-[clamp(19px,2vw,25px)] leading-[1.35]"
       tabindex="0"
       role="region"
       aria-label="Scrolling example"
     >
-      <p v-for="tip in tips" :key="tip" class="border-b border-line py-4.5">{{ tip }}</p>
+      <p v-for="tip in tips" :key="tip" class="py-[clamp(20px,2.8vw,36px)] text-pretty">{{ tip }}</p>
     </div>
-    <VerticalScrollBar
-      :container="area"
-      class="absolute inset-y-4.5 right-6 w-4.5 rounded-[9px] bg-panel shadow-[inset_0_0_0_1px_var(--line)]"
-      :thumb-props="{ class: 'mx-[3px] h-(--thumb-size) translate-y-(--thumb-offset) rounded-md bg-linear-to-b from-bolt to-(--leaf) shadow-[0_0_22px_color-mix(in_srgb,var(--leaf)_50%,transparent)]' }"
-    />
+    <div class="absolute inset-y-6 right-6 flex w-8 justify-center">
+      <VerticalScrollBar
+        :key="look"
+        :container="area"
+        class="h-full"
+        :class="looks[look].track"
+        :thumb-props="{ class: ['h-(--thumb-size) translate-y-(--thumb-offset)', looks[look].thumb] }"
+      />
+    </div>
   </div>
 </template>

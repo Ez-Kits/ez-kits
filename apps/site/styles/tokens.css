@@ -2,10 +2,9 @@
 :root {
   --ground: #060a14;
   --panel: #151e33;
-  --code: #0a101f;
+  --code: #0c1324;
+  --bezel: #020409;
   --glass: rgb(17 26 47 / 0.62);
-  --pane: linear-gradient(160deg, rgb(28 41 72 / 0.62), rgb(11 17 33 / 0.72) 55%);
-  --rim: linear-gradient(160deg, rgb(178 205 255 / 0.42), rgb(178 205 255 / 0.1) 38%, rgb(178 205 255 / 0.07));
   --ink: #f1f6ff;
   --soft: #a5b3cd;
   --line: rgb(160 188 240 / 0.17);
@@ -14,7 +13,7 @@
   --bolt: #ffd60a;
   --on-bolt: #171503;
   --mark: rgb(255 214 10 / 0.15);
-  --tip: linear-gradient(100deg, rgb(255 214 10 / 0.15), rgb(69 229 148 / 0.07) 70%);
+  --tip: #1f2013;
   --veil: rgb(6 10 20 / 0.78);
   --lit-0: #fff7c9;
   --lit-1: #f2f8ff;
@@ -27,11 +26,7 @@
   --cap: linear-gradient(#34466f, #1e2b4b);
   --cap-shadow: 0 12px 0 #0d1528, 0 28px 44px rgb(0 0 0 / 0.5), inset 0 1px 0 #7e96cc;
   --lift: 0 30px 80px rgb(0 0 0 / 0.4);
-  --gold: #ffc62e;
   --leaf: #2fe08a;
-  --blue: #5b8cff;
-  --violet: #9a6bff;
-  --hue-strength: 26%;
   color-scheme: dark;
 }
 
@@ -39,16 +34,15 @@
   --ground: #f7f9fe;
   --panel: #e6ecf8;
   --code: #fff;
+  --bezel: #141b2b;
   --glass: rgb(255 255 255 / 0.72);
-  --pane: linear-gradient(160deg, rgb(255 255 255 / 0.92), rgb(255 255 255 / 0.66));
-  --rim: linear-gradient(160deg, #fff, rgb(78 104 160 / 0.26) 45%, rgb(78 104 160 / 0.2));
   --ink: #101a30;
   --soft: #4d5a75;
   --line: rgb(56 82 138 / 0.2);
   --green: #08753c;
   --on-green: #fff;
   --mark: #fff1a8;
-  --tip: linear-gradient(100deg, #fff3bd, #e9f8ef 75%);
+  --tip: #fff5c9;
   --veil: rgb(238 243 252 / 0.86);
   --lit-0: #08753c;
   --lit-1: #12365a;
@@ -61,7 +55,6 @@
   --cap: linear-gradient(#fff, #eaf0fb);
   --cap-shadow: 0 12px 0 #b7c4de, 0 26px 34px rgb(24 40 84 / 0.2), inset 0 0 0 1px #cdd8ec;
   --lift: 0 24px 60px rgb(30 50 110 / 0.12);
-  --hue-strength: 22%;
   color-scheme: light;
 }
 

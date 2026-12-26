@@ -1,12 +1,11 @@
 <script setup lang="ts">
-defineProps<{ name: string; status: string; href: string; link: string }>();
+defineProps<{ name: string; href: string; link: string }>();
 </script>
 
 <template>
-  <div class="flex flex-col items-start gap-3.5">
-    <h2 class="title text-[clamp(44px,5vw,68px)] leading-none">{{ name }}</h2>
-    <p class="max-w-[34ch] text-xl leading-normal text-pretty"><slot /></p>
-    <p class="text-base text-soft">{{ status }}</p>
-    <a :href="href" class="pill pill-quiet mt-2">{{ link }}</a>
+  <div>
+    <h2 class="title text-[clamp(52px,8.4vw,116px)] leading-[.94] -ml-[.045em]">{{ name }}</h2>
+    <p class="mt-5 max-w-[30ch] text-[clamp(20px,1.9vw,24px)] leading-[1.4] text-pretty"><slot /></p>
+    <a :href="href" class="mt-3 inline-flex min-h-11 items-center font-[600]">{{ link }}</a>
   </div>
 </template>

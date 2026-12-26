@@ -105,7 +105,7 @@ const step = "plain flex min-h-21 flex-[1_1_200px] flex-col justify-center round
     </div>
   </div>
   <slot v-else />
-  <footer class="horizon">
+  <footer :class="library ? 'mt-10 border-t border-line' : 'horizon'">
     <div class="relative mx-auto flex max-w-310 flex-wrap items-center justify-between gap-x-7 gap-y-3 px-[clamp(16px,4vw,36px)] py-8 text-base text-soft">
       <span>Ez Kits is open source under the MIT license.</span>
       <a href="https://github.com/Ez-Kits" class="inline-flex min-h-11 items-center font-[650]">GitHub</a>
