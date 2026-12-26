@@ -2,7 +2,7 @@
   "name": "ez-kits",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24.22", "pnpm": ">=10" },
+  "engines": { "node": ">=24.22" },
   "scripts": {
     "dev": "pnpm --filter @ez-kits/site dev",
     "build": "pnpm --filter @ez-kits/site build",
