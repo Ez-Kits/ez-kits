@@ -26,6 +26,9 @@ const library = matter.library
   ? (data as unknown as Record<string, LibraryData>)[matter.library]
   : undefined;
 const base = `/${matter.library}/${matter.framework}`;
+/** Undefined for a library with one set of docs, which fits every reader. */
+const choice = (library?.frameworks.length ?? 0) > 1 ? matter.framework : undefined;
+const searchedFor = choice ? [choice] : Object.keys(frameworkNames);
 const sidebar = library?.sidebars[matter.framework!] ?? [];
 const order = sidebar.flatMap((group) => group.pages);
 const position = order.findIndex((page) => page.path === matter.page);
@@ -44,7 +47,7 @@ const step = "plain flex min-h-21 flex-[1_1_200px] flex-col justify-center round
 </script>
 
 <template>
-  <div v-if="library" class="relative" :data-framework="matter.framework">
+  <div v-if="library" class="relative" :data-framework="choice">
     <div aria-hidden="true" class="sky quiet"><div class="stars" /></div>
     <SiteHeader :library="matter.library" />
     <div class="relative mx-auto flex max-w-330 flex-wrap md:flex-nowrap">
@@ -53,7 +56,7 @@ const step = "plain flex min-h-21 flex-[1_1_200px] flex-col justify-center round
       </div>
       <aside id="menu" class="side flex w-73 flex-none flex-col gap-6.5 pt-10 pr-6 pb-12 pl-[clamp(28px,4vw,48px)]">
         <p class="leading-tight font-bold">{{ library.name }}<span class="block text-[15px] font-medium text-soft">{{ library.status }}</span></p>
-        <nav aria-label="Framework" class="flex rounded-full border border-line bg-glass p-[3px]">
+        <nav v-if="choice" aria-label="Framework" class="flex rounded-full border border-line bg-glass p-[3px]">
           <a
             v-for="name in library.frameworks"
             :key="name"
@@ -82,12 +85,13 @@ const step = "plain flex min-h-21 flex-[1_1_200px] flex-col justify-center round
           </div>
         </nav>
       </aside>
-      <main class="min-w-0 flex-1 px-[clamp(16px,4.5vw,60px)] pt-9 pb-18" data-pagefind-body :data-pagefind-filter="`framework:${matter.framework}`">
+      <main class="min-w-0 flex-1 px-[clamp(16px,4.5vw,60px)] pt-9 pb-18" data-pagefind-body>
+        <span v-for="name in searchedFor" :key="name" hidden :data-pagefind-filter="`framework:${name}`" />
         <h1
           class="title leading-[1.02] text-balance [overflow-wrap:anywhere]"
           :class="matter.page!.startsWith('api/') ? 'text-[clamp(28px,3.5vw,44px)]' : 'text-[clamp(44px,5vw,66px)]'"
         >{{ matter.title }}</h1>
-        <p class="mt-5 max-w-[44ch] text-[22px] leading-[1.45] text-balance text-soft">{{ matter.description }}</p>
+        <p class="wrap-anywhere mt-5 max-w-[44ch] text-[22px] leading-[1.45] text-balance text-soft">{{ matter.description }}</p>
         <div class="void-md"><slot /></div>
         <nav aria-label="Previous and next page" class="mt-16 flex flex-wrap gap-4" data-pagefind-ignore>
           <a v-if="previous" :href="`${base}/${previous.path}`" :class="step"><span class="text-sm font-medium text-soft">Previous</span>{{ previous.title }}</a>

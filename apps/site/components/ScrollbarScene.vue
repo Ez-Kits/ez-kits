@@ -5,9 +5,9 @@ import LibraryIntro from "./LibraryIntro.vue";
 
 const area = ref<HTMLElement>();
 const tips = [
-  "Give the wrapper a height, or the content has nothing to overflow.",
-  "Put all your content inside one child. That child becomes the scroll area.",
-  "Pass a style or class to size and place the wrapper.",
+  "Give the area a height, or the content has nothing to overflow.",
+  "Draw the track and the thumb with your own CSS. The library adds none.",
+  "Hide the browser's own scrollbar with scrollbar-width: none.",
   "Use scrollerProps to reach the inner scrolling element.",
   "Show one bar, both, or build your own.",
   "Style the track and thumb to match your app.",
@@ -25,8 +25,8 @@ const look = ref<keyof typeof looks>("round");
   <div class="flex flex-col gap-10">
     <LibraryIntro
       name="Scrollbar"
-      href="https://github.com/Ez-Kits/scrollbar"
-      link="See Scrollbar on GitHub"
+      href="/scrollbar/react/getting-started/introduction"
+      link="Read the Scrollbar docs"
     >A scrollbar you style yourself, identical in every browser.</LibraryIntro>
     <div role="group" aria-label="Scrollbar style" class="flex gap-2">
       <button

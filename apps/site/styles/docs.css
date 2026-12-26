@@ -200,6 +200,7 @@
 
 /* Tables */
 .void-md table {
+  position: relative;
   display: block;
   width: 100%;
   overflow-x: auto;

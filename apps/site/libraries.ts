@@ -22,4 +22,9 @@ export const libraries: Library[] = [
     // Moves to the scrollbar repository the same way.
     source: { type: "path", path: "drafts/scrollbar/docs" },
   },
+  {
+    slug: "sync",
+    // Moves to the sync repository the same way.
+    source: { type: "path", path: "drafts/sync/docs" },
+  },
 ];

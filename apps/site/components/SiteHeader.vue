@@ -5,8 +5,8 @@ defineProps<{ library?: string }>();
 
 const links = [
   { slug: "hot-keys", name: "Hot Keys", href: "/hot-keys/react/getting-started/introduction" },
-  { slug: "scrollbar", name: "Scrollbar", href: "/#scrollbar" },
-  { slug: "sync", name: "Sync", href: "/#sync" },
+  { slug: "scrollbar", name: "Scrollbar", href: "/scrollbar/react/getting-started/introduction" },
+  { slug: "sync", name: "Sync", href: "/sync/react/getting-started/introduction" },
 ];
 </script>
 

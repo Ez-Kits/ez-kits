@@ -19,7 +19,7 @@ onMounted(() => {
 const libraries = [
   { name: "Hot Keys", status: "0.5 alpha", frameworks: "React, Vue, Solid", install: "@ez-kits/hot-keys-react" },
   { name: "Scrollbar", status: "2.0 stable", frameworks: "React, Vue, Solid", install: "@ez-kits/scrollbar-react" },
-  { name: "Sync", status: "0.4, API may still change", frameworks: "React", install: "@ez-kits/sync-client-react" },
+  { name: "Sync", status: "0.5, API may still change", frameworks: "React", install: "@ez-kits/sync-client-react" },
 ];
 </script>
 

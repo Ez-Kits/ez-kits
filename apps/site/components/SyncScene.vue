@@ -41,8 +41,8 @@ onBeforeUnmount(() => clearTimeout(timer));
   <div class="flex flex-wrap items-end justify-between gap-x-12 gap-y-8">
     <LibraryIntro
       name="Sync"
-      href="https://github.com/Ez-Kits/sync"
-      link="See Sync on GitHub"
+      href="/sync/react/getting-started/introduction"
+      link="Read the Sync docs"
     >A real SQL database in the browser. It works offline, then catches up.</LibraryIntro>
     <div class="flex flex-wrap gap-2.5 pb-1">
       <button type="button" class="pill bg-bolt text-on-bolt" @click="add">{{ laptop === all ? "Start again" : "Add a star" }}</button>

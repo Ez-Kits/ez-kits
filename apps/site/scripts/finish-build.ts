@@ -67,7 +67,10 @@ const known = new Set([
 const broken: string[] = [];
 for (const [url, text] of pages) {
   for (const [, target] of text.matchAll(/\s(?:href|src)="([/#][^"]*)"/g)) {
-    const [path, hash] = target!.replaceAll("&amp;", "&").split("#");
+    const [path, hash] = target!
+      .replaceAll("&amp;", "&")
+      .replaceAll("&#39;", "'")
+      .split("#");
     const to = path || url;
     if (!known.has(to) && to !== "/404") broken.push(`${url} -> ${target}`);
     else if (hash && ids.has(to) && !ids.get(to)!.has(hash))

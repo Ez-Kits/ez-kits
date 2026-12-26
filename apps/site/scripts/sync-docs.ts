@@ -91,11 +91,16 @@ function sitePage(page: DocsPage, slug: string, framework: Framework) {
   return lines.join("\n");
 }
 
-function agentPage(page: DocsPage, slug: string, framework: Framework) {
+function agentPage(
+  page: DocsPage,
+  slug: string,
+  framework: Framework,
+  only: boolean,
+) {
   const { title, description } = page.frontmatter;
   const base = `/${slug}/${framework}`;
   const body = renderPage(page, { framework, base, target: "markdown" });
-  return `# ${title}\n\n${description}\n\nFramework: ${frameworkNames[framework]}\n\n${body}`;
+  return `# ${title}\n\n${description}\n\n${only ? "" : `Framework: ${frameworkNames[framework]}\n\n`}${body}`;
 }
 
 const index = [`# Ez Kits\n\n> ${siteDescription}\n`];
@@ -110,12 +115,14 @@ for (const library of libraries) {
   await rm(pagesDir, { recursive: true, force: true });
   await rm(publicDir, { recursive: true, force: true });
 
+  // With one framework there is nothing to choose, so the pages do not name it.
+  const only = config.frameworks.length === 1;
   const sidebars: Record<string, object[]> = {};
   for (const framework of config.frameworks) {
     const has = (path: string) =>
       pages.get(path)!.frameworks.includes(framework);
     const base = `/${slug}/${framework}`;
-    index.push(`## ${config.name} for ${frameworkNames[framework]}\n`);
+    index.push(`## ${config.name}${only ? "" : ` for ${frameworkNames[framework]}`}\n`);
 
     sidebars[framework] = config.sidebar
       .map((group) => ({
@@ -137,7 +144,7 @@ for (const library of libraries) {
       );
       await write(
         join(publicDir, framework, `${path}.md`),
-        agentPage(page, slug, framework),
+        agentPage(page, slug, framework, only),
       );
       index.push(`- [${title}](${siteUrl}${base}/${path}.md): ${description}`);
     }
