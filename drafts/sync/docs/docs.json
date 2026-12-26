@@ -1,5 +1,5 @@
 {
-  "name": "Sync",
+  "name": "EzSync",
   "description": "A SQL database in the browser that works offline and syncs with your backend.",
   "status": "0.5, API may still change",
   "package": "@ez-kits/sync-client-{framework}",

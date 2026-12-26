@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// A picture of what Sync does. It does not run the library.
+// A picture of what EzSync does. It does not run the library.
 import { computed, onBeforeUnmount, ref } from "vue";
 import LibraryIntro from "./LibraryIntro.vue";
 import StarMap from "./StarMap.vue";
@@ -40,9 +40,9 @@ onBeforeUnmount(() => clearTimeout(timer));
 <template>
   <div class="flex flex-wrap items-end justify-between gap-x-12 gap-y-8">
     <LibraryIntro
-      name="Sync"
+      name="EzSync"
       href="/sync/react/getting-started/introduction"
-      link="Read the Sync docs"
+      link="Read the EzSync docs"
     >A real SQL database in the browser. It works offline, then catches up.</LibraryIntro>
     <div class="flex flex-wrap gap-2.5 pb-1">
       <button type="button" class="pill bg-bolt text-on-bolt" @click="add">{{ laptop === all ? "Start again" : "Add a star" }}</button>
