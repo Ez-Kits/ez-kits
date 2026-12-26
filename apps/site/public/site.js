@@ -1,4 +1,4 @@
-// Everything the docs pages need in the browser: theme, menu, search.
+// Everything the docs pages need in the browser: theme, menus, search.
 const root = document.documentElement;
 const get = (key) => {
   try {
@@ -113,9 +113,43 @@ document.addEventListener("click", (event) => {
     root.dataset.theme = theme;
     set("ez-theme", theme);
   }
-  const menu = event.target.closest("[data-toggle-menu]");
-  if (menu) {
-    const open = document.querySelector(".side").classList.toggle("open");
-    menu.setAttribute("aria-expanded", String(open));
+  const opener = event.target.closest("[data-opens]");
+  const panel = document.querySelector(".panel.open");
+  if (opener) {
+    const wanted = document.getElementById(opener.dataset.opens);
+    if (panel) closePanel();
+    if (panel !== wanted) openPanel(wanted);
+  } else if (panel && (!panel.contains(event.target) || event.target.closest("a"))) {
+    closePanel();
   }
+});
+
+const openerOf = (panel) => document.querySelector(`[data-opens="${panel.id}"]`);
+
+function openPanel(panel) {
+  panel.classList.add("open");
+  openerOf(panel).setAttribute("aria-expanded", "true");
+  panel.focus({ preventScroll: true });
+  const current = panel.querySelector('[aria-current="page"]');
+  if (current)
+    panel.scrollTop =
+      current.getBoundingClientRect().top - panel.getBoundingClientRect().top - panel.clientHeight / 2;
+}
+
+function closePanel() {
+  const panel = document.querySelector(".panel.open");
+  panel?.classList.remove("open");
+  if (panel) openerOf(panel).setAttribute("aria-expanded", "false");
+}
+
+document.addEventListener("keydown", (event) => {
+  const panel = document.querySelector(".panel.open");
+  if (event.key !== "Escape" || !panel) return;
+  closePanel();
+  openerOf(panel).focus();
+});
+// Turning a tablet can bring the menu back beside the page.
+window.addEventListener("resize", () => {
+  const panel = document.querySelector(".panel.open");
+  if (panel && !openerOf(panel).offsetWidth) closePanel();
 });

@@ -4,6 +4,7 @@ import { useFrontmatter } from "@void/md";
 import pages from "@void/md/pages";
 import SearchDialog from "@/components/SearchDialog.vue";
 import SiteHeader from "@/components/SiteHeader.vue";
+import SiteLinks from "@/components/SiteLinks.vue";
 import data from "@/generated/libraries.json";
 import "@/styles/site.css";
 
@@ -50,11 +51,9 @@ const step = "plain flex min-h-21 flex-[1_1_200px] flex-col justify-center round
   <div v-if="library" class="relative" :data-framework="choice">
     <div aria-hidden="true" class="sky quiet"><div class="stars" /></div>
     <SiteHeader :library="matter.library" />
-    <div class="relative mx-auto flex max-w-330 flex-wrap md:flex-nowrap">
-      <div class="w-full px-4 pt-5 md:hidden">
-        <button type="button" data-toggle-menu aria-expanded="false" aria-controls="menu" class="min-h-11 rounded-full border border-line bg-glass px-4 font-medium">{{ library.name }} menu</button>
-      </div>
-      <aside id="menu" class="side flex w-73 flex-none flex-col gap-6.5 pt-10 pr-6 pb-12 pl-[clamp(28px,4vw,48px)]">
+    <div class="relative mx-auto flex max-w-330">
+      <aside id="menu" tabindex="-1" class="side panel hidden w-73 flex-none flex-col gap-6.5 pt-10 pr-6 pb-12 pl-[clamp(28px,4vw,48px)] md:flex">
+        <div class="menu-top md:hidden"><SiteLinks :library="matter.library" /></div>
         <p class="leading-tight font-bold">{{ library.name }}<span class="block text-[15px] font-medium text-soft">{{ library.status }}</span></p>
         <nav v-if="choice" aria-label="Framework" class="flex rounded-full border border-line bg-glass p-[3px]">
           <a
@@ -84,6 +83,7 @@ const step = "plain flex min-h-21 flex-[1_1_200px] flex-col justify-center round
             </ul>
           </div>
         </nav>
+        <button type="button" data-toggle-theme class="min-h-11 rounded-full border border-line bg-glass px-4 text-base font-medium md:hidden">Switch light or dark</button>
       </aside>
       <main class="min-w-0 flex-1 px-[clamp(16px,4.5vw,60px)] pt-9 pb-18" data-pagefind-body>
         <span v-for="name in searchedFor" :key="name" hidden :data-pagefind-filter="`framework:${name}`" />
@@ -98,7 +98,7 @@ const step = "plain flex min-h-21 flex-[1_1_200px] flex-col justify-center round
           <a v-if="next" :href="`${base}/${next.path}`" :class="step" class="text-right"><span class="text-sm font-medium text-soft">Next</span>{{ next.title }}</a>
         </nav>
       </main>
-      <nav aria-label="On this page" class="toc hidden w-56 flex-none pt-13 pr-6 text-[15px] leading-snug lg:block">
+      <nav id="contents" tabindex="-1" aria-label="On this page" class="toc panel hidden w-56 flex-none pt-13 pr-6 text-[15px] leading-snug lg:block">
         <template v-if="headings.length">
           <h2 class="mb-2 font-semibold">On this page</h2>
           <a v-for="heading in headings" :key="heading.slug" :href="`#${heading.slug}`" class="block py-1.5 text-soft no-underline hover:text-ink">{{ heading.text }}</a>

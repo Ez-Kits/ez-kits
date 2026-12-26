@@ -149,6 +149,61 @@
   backdrop-filter: blur(18px) saturate(1.4);
 }
 
+/* Menus that open under the bar where there is no room for them beside the page. */
+.panel:focus {
+  outline: none;
+  box-shadow: none;
+}
+.panel.open {
+  position: fixed;
+  z-index: 4;
+  inset: 80px 12px auto;
+  display: flex;
+  flex-direction: column;
+  width: auto;
+  max-width: 480px;
+  max-height: calc(100dvh - 92px);
+  margin-left: auto;
+  padding: 24px 28px 28px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--ground);
+  box-shadow: var(--lift);
+}
+.panel.open :is(a, button) {
+  flex-shrink: 0;
+}
+.menu-top {
+  position: sticky;
+  z-index: 1;
+  top: -24px; /* The menu's own padding. */
+  flex-shrink: 0;
+  margin: -24px -28px 0;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--ground);
+}
+.toc.open a {
+  padding-block: 10px;
+  font-size: 17px;
+}
+html:has(.panel.open) {
+  overflow: hidden;
+}
+/* The pointer cursor makes iOS report taps outside the menu. */
+body:has(.panel.open) {
+  cursor: pointer;
+}
+body:has(.panel.open)::after {
+  content: "";
+  position: fixed;
+  z-index: 3;
+  inset: 0;
+  background: var(--veil);
+}
+
 /* The homepage ends at the edge of a planet. */
 .horizon {
   position: relative;
