@@ -32,7 +32,7 @@ A transaction stayed idle for longer than `transactionTimeoutMs` (10 seconds by 
 
 ### `LeaderChangedError` / `LeaderUnavailableError`
 
-The leader tab closed or crashed while a request was in flight, or could not be reached. Both are retriable. EzSync already retries local writes for you. If your own code calls `dbStorage.exec` / `transaction` directly, retry on these errors (both have `retriable: true`).
+The leader tab closed or crashed while a request was in flight, or could not be reached. Both are retriable. Ez Sync already retries local writes for you. If your own code calls `dbStorage.exec` / `transaction` directly, retry on these errors (both have `retriable: true`).
 
 ### `DBStorageClosedError`
 
@@ -72,7 +72,7 @@ A Firebase collection config for a composite key has no `deserializeDeleteId`. A
 
 ### `no such table: todos` (or `relation "todos" does not exist`)
 
-Your table was never created. EzSync does not create application tables. Add a `CREATE TABLE IF NOT EXISTS` to the migrations you run in the storage worker; see [Create your tables](database-schema.md).
+Your table was never created. Ez Sync does not create application tables. Add a `CREATE TABLE IF NOT EXISTS` to the migrations you run in the storage worker; see [Create your tables](database-schema.md).
 
 ## Behaviour
 

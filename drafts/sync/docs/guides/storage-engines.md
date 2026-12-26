@@ -3,7 +3,7 @@ title: Choose a storage engine
 description: Compare sql.js, SQLite WASM, wa-sqlite and PGlite, and set one up.
 ---
 
-The storage engine is the real database in the browser. EzSync ships four. All of them run in a Web Worker, share one database across tabs, and keep data between visits.
+The storage engine is the real database in the browser. Ez Sync ships four. All of them run in a Web Worker, share one database across tabs, and keep data between visits.
 
 ## At a glance
 
@@ -120,7 +120,7 @@ Use it with `createDrizzleSqliteDBAdapter` or `createTypeOrmSqliteDBAdapter`.
   });
   ```
 
-- The OPFS pool allows **one** holder per origin. EzSync opens it only in the leader and releases it when the leader steps down, so this works across tabs. Two different apps on the **same origin** should use different `poolName`s.
+- The OPFS pool allows **one** holder per origin. Ez Sync opens it only in the leader and releases it when the leader steps down, so this works across tabs. Two different apps on the **same origin** should use different `poolName`s.
 
 ## wa-sqlite
 

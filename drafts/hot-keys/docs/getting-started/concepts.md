@@ -1,6 +1,6 @@
 ---
 title: Concepts
-description: The ideas behind Hot Keys, and how they fit together.
+description: The ideas behind Ez Hot Keys, and how they fit together.
 ---
 
 ## Manager

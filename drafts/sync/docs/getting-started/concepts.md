@@ -30,7 +30,7 @@ Each layer only knows the contract of the layer below it. That is why you can mi
 
 When you call `client.collections.todos.insert(todo)`:
 
-1. EzSync gives the write an **event id** and opens **one database transaction**.
+1. Ez Sync gives the write an **event id** and opens **one database transaction**.
 2. In that transaction it writes the row, and appends an **outbox event** ("create todo X"). A record with outbox events has unpushed changes.
 3. The transaction commits. All three parts are saved together, or none is.
 4. Live queries in **every tab** re-run.
@@ -40,7 +40,7 @@ Because the outbox is in the same database and the same transaction as the row, 
 
 ## What happens when remote data arrives
 
-The sync adapter **pulls** changes in batches. For each batch EzSync:
+The sync adapter **pulls** changes in batches. For each batch Ez Sync:
 
 1. opens one transaction,
 2. applies each change (insert or update by primary key, or delete),
@@ -55,7 +55,7 @@ On a collection with [revisions](../guides/conflict-resolution.md#exact-conflict
 
 ## Many tabs, one database
 
-Most browser databases allow only one holder at a time. EzSync handles this with a **leader**:
+Most browser databases allow only one holder at a time. Ez Sync handles this with a **leader**:
 
 - Each tab starts its own storage worker.
 - The workers use a Web Lock to elect one **leader**. Only the leader opens the database engine.
@@ -67,7 +67,7 @@ This is invisible to your code: every tab can read, write and run live queries. 
 
 ## Where state lives
 
-Everything that matters is stored in the local database next to your rows, in tables EzSync creates and upgrades itself:
+Everything that matters is stored in the local database next to your rows, in tables Ez Sync creates and upgrades itself:
 
 | Table                           | What it holds                                                        |
 | ------------------------------- | -------------------------------------------------------------------- |

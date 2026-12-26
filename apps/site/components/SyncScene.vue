@@ -1,9 +1,11 @@
 <script setup lang="ts">
-// A picture of what EzSync does. It does not run the library.
+// A picture of what Ez Sync does. It does not run the library.
 import { computed, onBeforeUnmount, ref } from "vue";
 import LibraryIntro from "./LibraryIntro.vue";
 import StarMap from "./StarMap.vue";
 
+/** Leaves out the name and the text, for a page that has its own. */
+defineProps<{ bare?: boolean }>();
 const first = 3;
 const all = 6;
 const laptop = ref(first);
@@ -40,16 +42,17 @@ onBeforeUnmount(() => clearTimeout(timer));
 <template>
   <div class="flex flex-wrap items-end justify-between gap-x-12 gap-y-8">
     <LibraryIntro
-      name="EzSync"
+      v-if="!bare"
+      name="Sync"
       href="/sync/react/getting-started/introduction"
-      link="Read the EzSync docs"
+      link="Read the Sync docs"
     >A real SQL database in the browser. It works offline, then catches up.</LibraryIntro>
     <div class="flex flex-wrap gap-2.5 pb-1">
       <button type="button" class="pill bg-bolt text-on-bolt" @click="add">{{ laptop === all ? "Start again" : "Add a star" }}</button>
       <button type="button" class="pill pill-quiet" @click="flip">{{ online ? "Go offline" : "Go online" }}</button>
     </div>
   </div>
-  <div class="devices mt-[clamp(32px,4vw,56px)]">
+  <div class="devices" :class="bare ? 'mt-8' : 'mt-[clamp(32px,4vw,56px)]'">
     <div class="device laptop">
       <StarMap :stars="laptop" :synced="phone" />
       <div class="device-label">

@@ -1,9 +1,9 @@
 ---
 title: Introduction
-description: What Scrollbar does, and which page to read first.
+description: What Ez Scrollbar does, and which page to read first.
 ---
 
-Scrollbar replaces the browser's scrollbar with one that you style yourself. The browser still does the scrolling, so the wheel, touch and keyboard work as before. The library measures the content, and tells your CSS how long the thumb is and where it goes.
+Ez Scrollbar replaces the browser's scrollbar with one that you style yourself. The browser still does the scrolling, so the wheel, touch and keyboard work as before. The library measures the content, and tells your CSS how long the thumb is and where it goes.
 
 ## What it can do
 

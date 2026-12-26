@@ -40,7 +40,7 @@ function createSyncClient<C, DB, TCheckpoint>(
 ): SyncClient<C, DB, TCheckpoint>;
 ```
 
-Creates the client your app talks to. It starts initializing right away: it waits for `dbAdapter.dbStorage.ready`, creates EzSync's `ez_sync_*` tables (the outbox and the sync state) in that storage, then runs `dbAdapter.initialize?.()`. Every read, write, live query and sync waits for that.
+Creates the client your app talks to. It starts initializing right away: it waits for `dbAdapter.dbStorage.ready`, creates Ez Sync's `ez_sync_*` tables (the outbox and the sync state) in that storage, then runs `dbAdapter.initialize?.()`. Every read, write, live query and sync waits for that.
 
 Throws synchronously when `dbAdapter` is not a complete DB adapter (it needs `dbStorage` and `commitLocalMutation`), or when `syncAdapter.collections` lists a collection that has its own adapter.
 
@@ -357,7 +357,7 @@ interface BaseDBAdapter<C, TQueryBuilder, TQuerySchema> extends DBAdapterOperati
   queryBuilder: TQueryBuilder; // passed to live queries
   querySchema: TQuerySchema; // passed to live queries
   readonly dbStorage: DBStorage;
-  initialize?(): Promise<void>; // called once the storage is ready and EzSync's tables exist
+  initialize?(): Promise<void>; // called once the storage is ready and Ez Sync's tables exist
   close?(): Promise<void>; // called by dispose(), before the storage closes
   transaction<T>(
     fn: (tx: DBAdapterOperations<C>, context: DBAdapterTransactionContext<C>) => Promise<T>,

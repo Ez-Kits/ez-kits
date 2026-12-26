@@ -71,7 +71,7 @@ The listener is called right away with the current status, then on every change.
 
 Errors never contain your document data, so they are safe to log.
 
-A sync `error` status is usually temporary (the network, an expired token): EzSync retries with backoff. An error that does not go away is often a database problem (for example a missing table) or a bad sync adapter configuration.
+A sync `error` status is usually temporary (the network, an expired token): Ez Sync retries with backoff. An error that does not go away is often a database problem (for example a missing table) or a bad sync adapter configuration.
 
 ## First sync and pull state
 
@@ -147,7 +147,7 @@ It ignores parked writes, since they may never be accepted; check `rejected` you
 
 ## Online and offline
 
-EzSync listens to the browser's `online` and `offline` events while sync is wanted:
+Ez Sync listens to the browser's `online` and `offline` events while sync is wanted:
 
 - **Going offline** pauses sync (status `offline`). Local reads and writes keep working.
 - **Coming back online** restarts sync. The outbox is pushed, and pulls resume from their checkpoints.
@@ -175,7 +175,7 @@ Pushes that fail because of the network or a server error are retried automatica
 
 ## Pull checkpoints
 
-A **checkpoint** is a bookmark that tells the sync adapter where the last pull stopped, so the next pull only fetches newer changes. EzSync stores it in the local database, in the same transaction as the pulled rows.
+A **checkpoint** is a bookmark that tells the sync adapter where the last pull stopped, so the next pull only fetches newer changes. Ez Sync stores it in the local database, in the same transaction as the pulled rows.
 
 - What a checkpoint contains is up to the sync adapter (for example `{ updatedAt, id }` of the last document).
 - Its type comes from the sync adapter, so `getCheckpoint` and `saveCheckpoint` are typed without annotations.
@@ -207,7 +207,7 @@ If the local database is deleted, its checkpoints go with it, and the next pull 
 
 ## Sign-in and sign-out
 
-EzSync does not manage authentication. A typical flow:
+Ez Sync does not manage authentication. A typical flow:
 
 ```ts
 onSignIn(() => {

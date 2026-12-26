@@ -118,7 +118,7 @@ The resolver may be `async`.
 
 ## Exact conflicts with revisions
 
-Without revisions, EzSync cannot tell another device's write from the server's echo of your own: any remote change to a record with pending writes counts as a conflict. A **revision** fixes that without relying on any device clock. It is `rev`, a per-record write counter that your backend's rules enforce and each device tracks locally. Conflicts still go to your `resolveConflict`.
+Without revisions, Ez Sync cannot tell another device's write from the server's echo of your own: any remote change to a record with pending writes counts as a conflict. A **revision** fixes that without relying on any device clock. It is `rev`, a per-record write counter that your backend's rules enforce and each device tracks locally. Conflicts still go to your `resolveConflict`.
 
 Turn it on per collection. With Firestore, name the field:
 
@@ -165,7 +165,7 @@ For the Realtime Database, use `.validate`, which a `.write` granted higher up c
 
 `.validate` does not run when a node is removed, so keep the default tombstones: a `serializeDelete` that returns `null` writes no revision.
 
-Records written before you turned revisions on need no migration: both rules count a missing `rev` as 0, and a record gets its `rev` the next time EzSync writes it. Deploy the rule only after every client writes `rev`, because older versions of your app are refused once it is live.
+Records written before you turned revisions on need no migration: both rules count a missing `rev` as 0, and a record gets its `rev` the next time Ez Sync writes it. Deploy the rule only after every client writes `rev`, because older versions of your app are refused once it is live.
 
 > [!WARNING]
 > **The rule is required.** Without it, the server accepts two devices' writes at the same revision. Each device then drops the other's write as a stale echo, `resolveConflict` never runs, and the devices keep different data until the record is written again.
@@ -185,7 +185,7 @@ Each device stores the last revision it saw of each record, and numbers its pend
 | within the pending writes' numbers | yes                        | Maybe your own echo: kept, and applied after your writes are confirmed only if its `rev` is above the stored revision by then. |
 | above the pending writes' numbers  | yes                        | Another device wrote it: a **conflict**, sent to your resolver.                                                                |
 
-If another device's write lands first, the rules refuse your push. EzSync reads the refused records once, sends each to your resolver as a conflict, stores its `rev` and pushes again. A refusal for any other reason stays a [rejected write](rejected-writes.md).
+If another device's write lands first, the rules refuse your push. Ez Sync reads the refused records once, sends each to your resolver as a conflict, stores its `rev` and pushes again. A refusal for any other reason stays a [rejected write](rejected-writes.md).
 
 ### Decisions on a collection with revisions
 

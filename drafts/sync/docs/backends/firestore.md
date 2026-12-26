@@ -25,7 +25,7 @@ const syncAdapter = createFirestoreSyncAdapter({
   db: firestore,
   collections: [
     defineFirestoreCollectionSyncAdapterConfig({
-      collectionConfig: todosCollection, // your EzSync collection
+      collectionConfig: todosCollection, // your Ez Sync collection
       collectionPath: "todos", // the Firestore collection
       resolveRemoteId: (event) =>
         event.type === "delete" ? String(event.id) : String(event.data.id),
@@ -222,9 +222,9 @@ The path is fixed when the adapter is created, so create the sync client after s
 
 ## Security rules and errors
 
-Firestore checks every write against your security rules. When a write is refused, the adapter tells EzSync whether retrying could help:
+Firestore checks every write against your security rules. When a write is refused, the adapter tells Ez Sync whether retrying could help:
 
-| Firestore error code                                                           | EzSync does                                                                                          |
+| Firestore error code                                                           | Ez Sync does                                                                                          |
 | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
 | `permission-denied`, `invalid-argument`, `out-of-range`, `failed-precondition` | **Parks** the write and reports it with `onPushRejected`. See [Handle refused writes](../guides/rejected-writes.md). |
 | `unauthenticated`, `unavailable`, `deadline-exceeded`, others                  | Retries with backoff.                                                                                |
@@ -244,5 +244,5 @@ If you prefer to attach the adapter to a single collection's definition, use `cr
 ## Good to know
 
 - **Pushes may repeat.** If the network fails after Firestore saved a batch, the batch is sent again. A `set` of the same data is harmless, so this is safe.
-- **Offline persistence of the Firebase SDK is not needed.** EzSync already keeps everything locally. Plain `getFirestore()` is enough.
+- **Offline persistence of the Firebase SDK is not needed.** Ez Sync already keeps everything locally. Plain `getFirestore()` is enough.
 - The listener always asks for metadata changes, to tell a snapshot from the server from a cached one.

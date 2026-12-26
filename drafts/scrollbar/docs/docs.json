@@ -1,6 +1,31 @@
 {
   "name": "Scrollbar",
   "description": "Scrollbars that you style yourself, over the browser's own scrolling.",
+  "home": {
+    "headline": "Custom scrollbars for React, Vue and Solid",
+    "highlights": [
+      {
+        "title": "Your own look",
+        "text": "The track and the thumb are plain elements that you style with CSS.",
+        "page": "guides/styling"
+      },
+      {
+        "title": "Both directions",
+        "text": "Show a vertical scrollbar, a horizontal one, or both.",
+        "page": "guides/directions"
+      },
+      {
+        "title": "Any place",
+        "text": "Put the scrollbar where you like, not only next to the content.",
+        "page": "guides/placement"
+      },
+      {
+        "title": "Your own elements",
+        "text": "Write the track and the thumb yourself, and let the library run them.",
+        "page": "guides/own-elements"
+      }
+    ]
+  },
   "status": "2.0",
   "package": "@ez-kits/scrollbar-{framework}",
   "repository": "https://github.com/Ez-Kits/scrollbar",

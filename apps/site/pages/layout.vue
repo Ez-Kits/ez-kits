@@ -48,13 +48,13 @@ const step = "plain flex min-h-21 flex-[1_1_200px] flex-col justify-center round
 </script>
 
 <template>
-  <div v-if="library" class="relative" :data-framework="choice">
+  <div v-if="library && matter.page" class="relative" :data-framework="choice">
     <div aria-hidden="true" class="sky quiet"><div class="stars" /></div>
-    <SiteHeader :library="matter.library" />
+    <SiteHeader :library="matter.library" docs />
     <div class="relative mx-auto flex max-w-330">
       <aside id="menu" tabindex="-1" class="side panel hidden w-73 flex-none flex-col gap-6.5 pt-10 pr-6 pb-12 pl-[clamp(28px,4vw,48px)] md:flex">
         <div class="menu-top md:hidden"><SiteLinks :library="matter.library" /></div>
-        <p class="leading-tight font-bold">{{ library.name }}<span class="block text-[15px] font-medium text-soft">{{ library.status }}</span></p>
+        <p class="leading-tight font-bold"><a :href="`/${matter.library}`" class="plain hover:underline">{{ library.name }}</a><span class="block text-[15px] font-medium text-soft">{{ library.status }}</span></p>
         <nav v-if="choice" aria-label="Framework" class="flex rounded-full border border-line bg-glass p-[3px]">
           <a
             v-for="name in library.frameworks"
@@ -109,7 +109,7 @@ const step = "plain flex min-h-21 flex-[1_1_200px] flex-col justify-center round
     </div>
   </div>
   <slot v-else />
-  <footer :class="library ? 'mt-10 border-t border-line' : 'horizon'">
+  <footer :class="matter.page ? 'mt-10 border-t border-line' : 'horizon'">
     <div class="relative mx-auto flex max-w-310 flex-wrap items-center justify-between gap-x-7 gap-y-3 px-[clamp(16px,4vw,36px)] py-8 text-base text-soft">
       <span>Ez Kits is open source under the MIT license.</span>
       <a href="https://github.com/Ez-Kits" class="inline-flex min-h-11 items-center font-[650]">GitHub</a>

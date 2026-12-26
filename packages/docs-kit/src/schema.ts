@@ -19,8 +19,28 @@ const pagePath = z
 /** `docs/docs.json` in a library's repository. */
 export const docsConfigSchema = z.strictObject({
   $schema: z.string().optional(),
-  name: z.string().min(1),
+  /** Without "Ez", which the site adds on the library's own pages. */
+  name: z
+    .string()
+    .min(1)
+    .regex(/^(?!Ez\b)/, 'Leave out "Ez". The site adds it where it belongs.'),
   description: z.string().min(1).max(200),
+  /** What the library's home page says, besides its name and description. */
+  home: z.strictObject({
+    /** Says what the library is to someone who found it in a search engine. */
+    headline: z.string().min(1).max(50),
+    highlights: z
+      .array(
+        z.strictObject({
+          title: z.string().min(1).max(30),
+          text: z.string().min(1).max(120),
+          /** The page that tells more. Every framework needs to have it. */
+          page: pagePath,
+        }),
+      )
+      .min(2)
+      .max(6),
+  }),
   /** Shown beside the library's name, for example "0.5 alpha". */
   status: z.string().min(1),
   /** npm name, with {framework} where the framework goes. */

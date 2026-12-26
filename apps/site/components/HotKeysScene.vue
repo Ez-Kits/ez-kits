@@ -6,6 +6,8 @@ import CopyButton from "./CopyButton.vue";
 import KeySequence from "./KeySequence.vue";
 import LibraryIntro from "./LibraryIntro.vue";
 
+/** Leaves out the name and the text, for a page that has its own. */
+defineProps<{ bare?: boolean }>();
 const framework = defineModel<Framework>("framework", { required: true });
 const open = ref(false);
 const pages = [
@@ -17,17 +19,18 @@ const pages = [
 
 <template>
   <LibraryIntro
+    v-if="!bare"
     name="Hot Keys"
     :href="`/hot-keys/${framework}/getting-started/introduction`"
     link="Read the Hot Keys docs"
   >Shortcuts, key sequences and scopes in about 3 kB.</LibraryIntro>
-  <div class="relative mt-[clamp(32px,4vw,56px)]">
+  <div class="relative" :class="{ 'mt-[clamp(32px,4vw,56px)]': !bare }">
     <div aria-hidden="true" class="sky stage"><div class="stars" /></div>
     <div class="relative grid gap-x-[clamp(24px,5vw,72px)] gap-y-14 md:grid-cols-[1.15fr_1fr]">
       <div class="min-w-0">
         <div class="home-code pane">
           <div class="flex items-center justify-between p-2">
-            <div role="group" aria-label="Framework" class="flex gap-1">
+            <div v-if="!bare" role="group" aria-label="Framework" class="flex gap-1">
               <button
                 v-for="(name, key) in frameworkNames"
                 :key="key"
@@ -38,6 +41,7 @@ const pages = [
                 @click="framework = key"
               >{{ name }}</button>
             </div>
+            <span v-else class="pl-3.5 text-[15px] text-soft">{{ frameworkNames[framework] }}</span>
             <CopyButton :text="snippets[framework].code" />
           </div>
           <pre tabindex="0" class="pb-18!"><code v-html="snippets[framework].html" /></pre>

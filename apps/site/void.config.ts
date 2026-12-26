@@ -1,4 +1,5 @@
 import { defineConfig } from "void/config";
+import { siteTitle } from "./seo.ts";
 import { siteDescription } from "./site.ts";
 
 // Runs before the first paint, so the page never flashes the other theme.
@@ -7,7 +8,7 @@ const applyTheme = `try{const t=localStorage.getItem("ez-theme");if(t)document.d
 export default defineConfig({
   output: "static",
   head: {
-    title: "Ez Kits",
+    title: siteTitle,
     titleTemplate: "%s | Ez Kits",
     htmlAttrs: { lang: "en", "data-theme": "dark" },
     meta: [

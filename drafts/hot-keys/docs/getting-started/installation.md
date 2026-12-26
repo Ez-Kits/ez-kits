@@ -1,6 +1,6 @@
 ---
 title: Installation
-description: Install Hot Keys and add it to your app.
+description: Install Ez Hot Keys and add it to your app.
 ---
 
 ## Install the package

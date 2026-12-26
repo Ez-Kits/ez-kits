@@ -3,7 +3,7 @@ title: Durable Object server
 description: "Everything that @ez-kits/sync-durable-object exports."
 ---
 
-Syncs EzSync data with a **Cloudflare Durable Object** per scope (a user, a team, a document). The object keeps the scope's rows in SQLite tables made from your Drizzle schema, numbers every change with a per-object sequence, checks revisions itself and sends live changes over a hibernating WebSocket. Requires `drizzle-orm` `1.0.0-rc.5`.
+Syncs Ez Sync data with a **Cloudflare Durable Object** per scope (a user, a team, a document). The object keeps the scope's rows in SQLite tables made from your Drizzle schema, numbers every change with a per-object sequence, checks revisions itself and sends live changes over a hibernating WebSocket. Requires `drizzle-orm` `1.0.0-rc.5`.
 
 ```bash
 npm install @ez-kits/sync-durable-object drizzle-orm@1.0.0-rc.5

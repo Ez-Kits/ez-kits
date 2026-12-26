@@ -3,9 +3,9 @@ title: Another database engine
 description: Write a DB storage for an engine that is not included.
 ---
 
-Want to run EzSync on a database engine it does not ship with, such as `node:sqlite` or a native SQLite in Electron? You almost never need to write a whole `DBStorage`. Write a small **DB engine** instead, and let EzSync's built-in storage handle transactions, tabs and leader election for you.
+Want to run Ez Sync on a database engine it does not ship with, such as `node:sqlite` or a native SQLite in Electron? You almost never need to write a whole `DBStorage`. Write a small **DB engine** instead, and let Ez Sync's built-in storage handle transactions, tabs and leader election for you.
 
-| You write... | EzSync gives you...                                                                                        |
+| You write... | Ez Sync gives you...                                                                                        |
 | ------------ | ---------------------------------------------------------------------------------------------------------- |
 | A `DBEngine` | `createLocalDBStorage` (this context) or `createWorkerDBStorage` + `startDBStorageWorker` (shared by tabs) |
 
@@ -31,7 +31,7 @@ interface DBEngine {
    - `"all"`: return every row.
    - `"get"`: return at most the first row (`rows` with zero or one entry).
 3. **Shape rows by `rowMode`:** `"array"` (the default when missing) returns each row as an array of column values **in select order**; `"object"` returns `{ column: value }` objects. Keep arrays as arrays: a join can return two columns with the same name.
-4. **Run several statements** when `method` is `"run"` and `params` is empty. The SQL may be a script like `CREATE TABLE ...; CREATE INDEX ...;`. EzSync's own table setup sends such scripts.
+4. **Run several statements** when `method` is `"run"` and `params` is empty. The SQL may be a script like `CREATE TABLE ...; CREATE INDEX ...;`. Ez Sync's own table setup sends such scripts.
 5. **Accept `BEGIN`, `COMMIT` and `ROLLBACK`** as plain `run` statements. The storage sends them to the engine itself; your engine just executes them.
 6. **Reject on errors.** Never return an empty result for a failed query.
 

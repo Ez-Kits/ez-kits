@@ -1,6 +1,31 @@
 {
-  "name": "EzSync",
+  "name": "Sync",
   "description": "A SQL database in the browser that works offline and syncs with your backend.",
+  "home": {
+    "headline": "A SQL database in the browser that syncs",
+    "highlights": [
+      {
+        "title": "Works offline",
+        "text": "Reads and writes go to a local database, so nothing waits for the network.",
+        "page": "getting-started/introduction"
+      },
+      {
+        "title": "Your own backend",
+        "text": "Sync with Firestore, Realtime Database, Durable Objects or your own server.",
+        "page": "backends/custom"
+      },
+      {
+        "title": "Conflicts, your way",
+        "text": "Choose what happens when local and remote edits meet.",
+        "page": "guides/conflict-resolution"
+      },
+      {
+        "title": "Live queries in React",
+        "text": "Show data that updates by itself when the database changes.",
+        "page": "guides/react"
+      }
+    ]
+  },
   "status": "0.5, API may still change",
   "package": "@ez-kits/sync-client-{framework}",
   "repository": "https://github.com/Ez-Kits/sync",

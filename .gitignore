@@ -14,6 +14,7 @@ dist
 # Written by `pnpm --filter @ez-kits/site sync`
 # Written by pnpm sync, one folder per library
 apps/site/pages/*/
+apps/site/pages/*.md
 apps/site/public/*/
 apps/site/public/llms.txt
 apps/site/generated

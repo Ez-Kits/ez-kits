@@ -41,11 +41,11 @@ createFirestoreSyncAdapter({
 
 ### `defineFirestoreCollectionSyncAdapterConfig`
 
-Maps one EzSync collection to one Firestore collection, with types inferred from the collection. The checkpoint type is inferred from `createCheckpoint` / `createPullCheckpoint`. Checkpoints are stored with the client's `JSON.stringify` / `JSON.parse` unless the adapter is given a `checkpointSerializer`; give one when the checkpoint holds a `Timestamp`.
+Maps one Ez Sync collection to one Firestore collection, with types inferred from the collection. The checkpoint type is inferred from `createCheckpoint` / `createPullCheckpoint`. Checkpoints are stored with the client's `JSON.stringify` / `JSON.parse` unless the adapter is given a `checkpointSerializer`; give one when the checkpoint holds a `Timestamp`.
 
 | Option                                                   | Type                     | Required       | Description                                                                                                                                                                                          |
 | -------------------------------------------------------- | ------------------------ | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `collectionConfig`                                       | your collection          | yes            | The EzSync collection (from `defineDrizzleCollection` / `defineTypeOrmCollection`).                                                                                                                  |
+| `collectionConfig`                                       | your collection          | yes            | The Ez Sync collection (from `defineDrizzleCollection` / `defineTypeOrmCollection`).                                                                                                                  |
 | `collectionPath`                                         | `string`                 | yes            | Firestore collection path: `"todos"`, `"users/uid/todos"`.                                                                                                                                           |
 | `resolveRemoteId(event)`                                 | `(event) => string`      | yes            | The document id of a local change (create, update or delete).                                                                                                                                        |
 | `createCheckpoint()`                                     | `() => TCheckpoint`      | yes            | The checkpoint used when `createPullCheckpoint` is not set.                                                                                                                                          |
@@ -71,7 +71,7 @@ A `SyncAdapter` for **one** collection, to pass as that collection's `syncAdapte
 | ---------------------- | ---------------------- | -------------------------------------------------------------------------- |
 | `db`                   | `Firestore`            | Required.                                                                  |
 | `collectionPath`       | `string`               | Required.                                                                  |
-| `collectionName`       | `string`               | The EzSync collection name. Default: the last segment of `collectionPath`. |
+| `collectionName`       | `string`               | The Ez Sync collection name. Default: the last segment of `collectionPath`. |
 | `checkpointSerializer` | `CheckpointSerializer` | Default: the client's JSON.                                                |
 
 ### Behaviour
@@ -100,7 +100,7 @@ createRealtimeDBSyncAdapter({
 
 | Option                                                   | Type                           | Required       | Description                                                                                                                                                                                       |
 | -------------------------------------------------------- | ------------------------------ | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `collectionConfig`                                       | your collection                | yes            | The EzSync collection.                                                                                                                                                                            |
+| `collectionConfig`                                       | your collection                | yes            | The Ez Sync collection.                                                                                                                                                                            |
 | `collectionPath`                                         | `string`                       | yes            | The RTDB path holding the records: `"todos"`, `"users/uid/todos"`.                                                                                                                                |
 | `resolveRemoteId(event)`                                 | `(event) => string`            | yes            | The child key of a local change.                                                                                                                                                                  |
 | `createCheckpoint()`                                     | `() => TCheckpoint`            | yes            | The checkpoint used when `createPullCheckpoint` is not set.                                                                                                                                       |

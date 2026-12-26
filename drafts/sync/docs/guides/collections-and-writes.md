@@ -151,7 +151,7 @@ await client.transaction(async (tx) => {
 - Live queries refresh **once**, after the commit.
 - It is atomic **locally**, not on the backend: the push may still send the events in several batches.
 - **Inside the callback, await only `tx` calls.** Any other database work, including `client.collections`, waits for the transaction to end, so the callback stalls until the transaction timeout. Do network calls and other slow work before or after.
-- If the leader tab changes mid-commit, EzSync retries the transaction like a single write (see [Errors when writing](#errors-when-writing)), so the callback may run more than once. Keep it free of side effects other than `tx` calls.
+- If the leader tab changes mid-commit, Ez Sync retries the transaction like a single write (see [Errors when writing](#errors-when-writing)), so the callback may run more than once. Keep it free of side effects other than `tx` calls.
 
 Bulk writes and transactions work from any tab, leader or follower.
 
@@ -167,7 +167,7 @@ A write can reject when:
 
 - the database rejects it (a constraint, a missing table, a wrong column). Fix the data or your schema.
 - the storage is not ready, for example the worker failed to open the database. See [Troubleshooting](troubleshooting.md).
-- the leader tab changed in the middle of the write. EzSync retries this case for you (up to 3 attempts) and checks whether the first attempt already landed, so a write is never applied twice. You only see `LeaderChangedError` if all attempts fail.
+- the leader tab changed in the middle of the write. Ez Sync retries this case for you (up to 3 attempts) and checks whether the first attempt already landed, so a write is never applied twice. You only see `LeaderChangedError` if all attempts fail.
 
 ## Deletes and the backend
 

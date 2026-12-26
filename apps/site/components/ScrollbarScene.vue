@@ -3,6 +3,8 @@ import { VerticalScrollBar } from "@ez-kits/scrollbar-vue";
 import { ref } from "vue";
 import LibraryIntro from "./LibraryIntro.vue";
 
+/** Leaves out the name and the text, for a page that has its own. */
+defineProps<{ bare?: boolean }>();
 const area = ref<HTMLElement>();
 const tips = [
   "Give the area a height, or the content has nothing to overflow.",
@@ -24,6 +26,7 @@ const look = ref<keyof typeof looks>("round");
 <template>
   <div class="flex flex-col gap-10">
     <LibraryIntro
+      v-if="!bare"
       name="Scrollbar"
       href="/scrollbar/react/getting-started/introduction"
       link="Read the Scrollbar docs"

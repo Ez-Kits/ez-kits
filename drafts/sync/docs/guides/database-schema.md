@@ -7,7 +7,7 @@ There are two kinds of tables in the local database:
 
 | Tables                    | Who creates and upgrades them |
 | ------------------------- | ----------------------------- |
-| `ez_sync_*` (outbox, ...) | **EzSync**, automatically     |
+| `ez_sync_*` (outbox, ...) | **Ez Sync**, automatically     |
 | Your collection tables    | **You**                       |
 
 The ORM definitions (a Drizzle table, a TypeORM entity) tell the ORM what the table looks like. They do **not** create it. You create it with SQL.
@@ -82,11 +82,11 @@ export async function migrate(db: DBExecutor): Promise<void> {
 On Postgres (PGlite) keep the version in a small table of your own instead of `PRAGMA user_version`, or use `ADD COLUMN IF NOT EXISTS`.
 
 > [!WARNING]
-> **Do not name your tables `ez_sync_*`.** That prefix belongs to EzSync.
+> **Do not name your tables `ez_sync_*`.** That prefix belongs to Ez Sync.
 
 ### Using drizzle-kit to write the SQL
 
-You can generate the SQL from your Drizzle schema with [drizzle-kit](https://orm.drizzle.team/docs/kit-overview) (`drizzle-kit generate`) and paste or import the generated statements into your migration steps. EzSync does not run drizzle-kit for you.
+You can generate the SQL from your Drizzle schema with [drizzle-kit](https://orm.drizzle.team/docs/kit-overview) (`drizzle-kit generate`) and paste or import the generated statements into your migration steps. Ez Sync does not run drizzle-kit for you.
 
 ### TypeORM
 

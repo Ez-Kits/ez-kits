@@ -3,7 +3,7 @@ title: Installation
 description: Pick the packages you need and install them.
 ---
 
-You install EzSync as a few small packages. A typical app needs **four**: the core, one DB adapter, one storage engine and (optionally) one sync adapter.
+You install Ez Sync as a few small packages. A typical app needs **four**: the core, one DB adapter, one storage engine and (optionally) one sync adapter.
 
 ## Requirements
 
@@ -54,7 +54,7 @@ npm install -D @types/sql.js
 
 ### Version notes
 
-| Peer dependency           | Version EzSync is built and tested against                                |
+| Peer dependency           | Version Ez Sync is built and tested against                                |
 | ------------------------- | ------------------------------------------------------------------------- |
 | `drizzle-orm`             | `1.0.0-rc.5` (the 1.0 line with `defineRelations`; 0.x is not supported)  |
 | `typeorm`                 | `^0.3.28`                                                                 |

@@ -3,7 +3,7 @@ title: Your own backend
 description: Write a sync adapter for a backend of your own.
 ---
 
-A **sync adapter** connects EzSync to a backend. It is an object with two functions:
+A **sync adapter** connects Ez Sync to a backend. It is an object with two functions:
 
 ```ts
 import type { SyncAdapter } from "@ez-kits/sync-client-core";
@@ -20,7 +20,7 @@ const syncAdapter: SyncAdapter<DataMap> = {
 };
 ```
 
-EzSync does everything else: the outbox, ordering, retries, conflict handling, checkpoints, multiple tabs. This page explains the contract, then builds a complete adapter for a REST API.
+Ez Sync does everything else: the outbox, ordering, retries, conflict handling, checkpoints, multiple tabs. This page explains the contract, then builds a complete adapter for a REST API.
 
 If a client-level adapter does not sync every collection, list the ones it does in `collections: ["todos", "projects"]`. It is then pushed the events of those only, and writes to the others stay local. Without the list it is pushed the events of every collection that has no adapter of its own, and must acknowledge them all: an event it skips stays in the outbox and is sent again on every push.
 
@@ -28,13 +28,13 @@ If a client-level adapter does not sync every collection, list the ones it does 
 
 ### `pull(options)`
 
-EzSync calls `pull` when sync starts (in the leader tab), and again after a failure.
+Ez Sync calls `pull` when sync starts (in the leader tab), and again after a failure.
 
 | Option          | What it is                                                                                                                                                                            |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `checkpoint`    | `{ [collection]: checkpoint }`: where the last saved pull stopped, per collection. A collection without a checkpoint starts from the beginning.                                       |
 | `commitChanges` | Call it with `{ changes, checkpoint }` for every batch of remote changes. `checkpoint` is the new position of the collections in the batch.                                           |
-| `onError`       | Call it when the listener fails (network error, permission error). EzSync stops this pull and calls `pull` again later, with backoff.                                                 |
+| `onError`       | Call it when the listener fails (network error, permission error). Ez Sync stops this pull and calls `pull` again later, with backoff.                                                 |
 | `onCaughtUp`    | Call it once the backend's current state was delivered, e.g. after the initial download. Pass the collections, or nothing for all. If you can't tell, call it after your first batch. |
 | `onPreviewed`   | Optional. After a quick first batch sent with `commitChanges({ changes, checkpoint: {}, preview: true })`: `{ collection, hasData }`, whether the backend returned rows.              |
 | `onCount`       | Optional. `{ collection, total }`: how many changes the full pull delivers, for progress.                                                                                             |
@@ -42,18 +42,18 @@ EzSync calls `pull` when sync starts (in the leader tab), and again after a fail
 Rules:
 
 1. **Start from the `checkpoint` you are given.** Not from a cursor you kept from an earlier `pull` call: that earlier batch may have failed to commit.
-2. **Return a cleanup function that stops everything** (timers, sockets, listeners). EzSync calls it on `stopSync()`, when the tab loses leadership, and before retrying.
+2. **Return a cleanup function that stops everything** (timers, sockets, listeners). Ez Sync calls it on `stopSync()`, when the tab loses leadership, and before retrying.
 3. **Each change is an event** of a collection:
    - `{ type: "create" | "update", collection, data }`: `data` must contain the collection's **primary key**. Creates and updates are both applied as an upsert (update if the row exists, insert if not), so send the **full record** whenever you can.
    - `{ type: "delete", collection, id, deletedAt? }`.
 4. **Checkpoints must be safe to resume from.** Changes with equal cursor values, and later updates of an already pulled record, must still be delivered. Prefer a server-assigned, strictly increasing cursor (a sequence number, or a timestamp plus id).
-5. `commitChanges` returns nothing. EzSync queues batches and commits each, with its checkpoint, in one transaction. If one fails, EzSync calls your cleanup, drops later queued batches and calls `pull` again from the last saved checkpoint.
-6. **Call `onCaughtUp`**, or apps waiting for `caughtUp` wait until their timeout. EzSync applies it once the batches you delivered before it have committed.
+5. `commitChanges` returns nothing. Ez Sync queues batches and commits each, with its checkpoint, in one transaction. If one fails, Ez Sync calls your cleanup, drops later queued batches and calls `pull` again from the last saved checkpoint.
+6. **Call `onCaughtUp`**, or apps waiting for `caughtUp` wait until their timeout. Ez Sync applies it once the batches you delivered before it have committed.
 7. The checkpoint is stored as a string with `JSON.stringify` by default. If yours is not plain JSON, set `checkpointSerializer: { serialize, deserialize }` on the adapter; the client uses it for the collections the adapter syncs.
 
 ### `push(options)`
 
-EzSync calls `push` with pending outbox events, oldest first, **one push at a time**.
+Ez Sync calls `push` with pending outbox events, oldest first, **one push at a time**.
 
 | Option          | What it is                                                                                                     |
 | --------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -71,11 +71,11 @@ Rules:
 
 ### Errors
 
-| You throw...                                              | EzSync does                                                                                                                                                                                                                                                       |
+| You throw...                                              | Ez Sync does                                                                                                                                                                                                                                                       |
 | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PushRejectedError` (or any error with `permanent: true`) | The backend refused the write and would refuse it again (validation, permissions). EzSync splits the push into halves until it finds the refused events, pushes the others, and **parks** the refused ones (see [Handle refused writes](../guides/rejected-writes.md)). |
-| `PushConflictError` (collections with revisions)          | Another device wrote these records first. EzSync sends `error.events` (their server state, with `rev`) to the conflict resolver, stores each `rev` and pushes again.                                                                                              |
-| Anything else                                             | A temporary failure. EzSync retries the push with exponential backoff, re-sending whatever is still in the outbox.                                                                                                                                                |
+| `PushRejectedError` (or any error with `permanent: true`) | The backend refused the write and would refuse it again (validation, permissions). Ez Sync splits the push into halves until it finds the refused events, pushes the others, and **parks** the refused ones (see [Handle refused writes](../guides/rejected-writes.md)). |
+| `PushConflictError` (collections with revisions)          | Another device wrote these records first. Ez Sync sends `error.events` (their server state, with `rev`) to the conflict resolver, stores each `rev` and pushes again.                                                                                              |
+| Anything else                                             | A temporary failure. Ez Sync retries the push with exponential backoff, re-sending whatever is still in the outbox.                                                                                                                                                |
 
 Mark an error permanent **only** when resending the same data cannot succeed until something changes (rules, sign-in, data). Network errors, timeouts, rate limits, server errors and expired tokens are temporary. When in doubt, do not mark it permanent: a wrongly retried write is just delayed, while a wrongly parked one waits until the next retry.
 
@@ -164,7 +164,7 @@ export function createRestSyncAdapter<C extends CollectionConfigMap>(
     // Pushed the events of these collections only.
     collections,
     pull({ checkpoint, commitChanges, onError }) {
-      // Pull rule 1: start from the checkpoint EzSync hands over.
+      // Pull rule 1: start from the checkpoint Ez Sync hands over.
       const cursors = { ...checkpoint } as Partial<Record<N, RestCheckpoint>>;
       let stopped = false;
       let timer: ReturnType<typeof setTimeout> | undefined;
@@ -189,7 +189,7 @@ export function createRestSyncAdapter<C extends CollectionConfigMap>(
         try {
           await pollOnce();
         } catch (error) {
-          // EzSync stops this pull and starts a new one from the saved checkpoint, with backoff.
+          // Ez Sync stops this pull and starts a new one from the saved checkpoint, with backoff.
           if (!stopped) onError?.(error);
           return;
         }
@@ -263,7 +263,7 @@ A factory that is not given the configs cannot infer the types: TypeScript check
 
 - **Pull:** return changes with a cursor greater than `since`, in cursor order, with the cursor of the last returned change. Include deletes (keep tombstones, or a change log) so offline devices learn about them.
 - **Push:** apply the events of a request in order and atomically; skip events whose `eventId` was already applied; return `403` / `422` (and save nothing) when one is refused.
-- **Authorize** every request. EzSync sends whatever the user wrote locally.
+- **Authorize** every request. Ez Sync sends whatever the user wrote locally.
 
 ## A fake adapter for tests
 

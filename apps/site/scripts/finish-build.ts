@@ -1,9 +1,11 @@
-/** Adds redirects, the sitemap and the search index, then checks every link. */
+/** Adds redirects, the sitemap, share images and the search index, then checks every page. */
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { close, createIndex } from "pagefind";
+import type { Card } from "../seo.ts";
 import { siteUrl } from "../site.ts";
+import { drawShareImages } from "./share-images.ts";
 
 const site = fileURLToPath(new URL("..", import.meta.url));
 const out = join(site, "dist/client");
@@ -23,6 +25,14 @@ await writeFile(
   join(out, "_redirects"),
   `${[...exact, ...wildcards].map(([from, to]) => `${from} ${to} 301`).join("\n")}\n`,
 );
+
+// The plain copies are for agents. Search results should show the real pages.
+await writeFile(join(out, "_headers"), "/*.md\n  X-Robots-Tag: noindex\n");
+
+const cards: Card[] = JSON.parse(
+  await readFile(join(site, "generated/cards.json"), "utf8"),
+);
+await drawShareImages(cards, out);
 
 const files = (await readdir(out, { recursive: true })).map((file) =>
   file.replaceAll("\\", "/"),
@@ -77,8 +87,24 @@ for (const [url, text] of pages) {
       broken.push(`${url} -> ${target}`);
   }
 }
+
+// Search engines and social apps need the same from every page.
+for (const url of urls) {
+  const text = pages.get(url)!;
+  const one = (pattern: RegExp) => text.match(pattern)?.[1];
+  const title = one(/<title>([^<]+)<\/title>/);
+  const image = one(/property="og:image" content="([^"]+)"/);
+  const canonical = one(/rel="canonical" href="([^"]+)"/);
+  const data = one(/<script type="application\/ld\+json">(.*?)<\/script>/s);
+  if (canonical !== siteUrl + url) broken.push(`${url}: canonical ${canonical}`);
+  if (!image || !known.has(image.replace(siteUrl, "")))
+    broken.push(`${url}: no share image`);
+  if (!title || !/name="description" content="[^"]/.test(text))
+    broken.push(`${url}: no title or description`);
+  if (!data || !JSON.parse(data)["@graph"]) broken.push(`${url}: no structured data`);
+}
 if (broken.length > 0)
-  throw new Error(`Broken links:\n${[...new Set(broken)].join("\n")}`);
+  throw new Error(`Broken links or tags:\n${[...new Set(broken)].join("\n")}`);
 
 console.log(
   `Finished ${urls.length} pages: ${page_count} in the search index, all links work.`,

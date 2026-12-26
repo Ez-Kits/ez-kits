@@ -48,7 +48,7 @@ export type Todo = typeof todos.$inferSelect;
 
 ## Step 2: create the table
 
-EzSync creates its own internal tables, but **not yours**. Write a small migration that creates your table if it is missing:
+Ez Sync creates its own internal tables, but **not yours**. Write a small migration that creates your table if it is missing:
 
 ```ts file=src/db/migrations.ts
 import type { DBExecutor } from "@ez-kits/sync-client-core";
@@ -189,7 +189,7 @@ const all = await client.collections.todos.getMany();
 ```
 
 > [!WARNING]
-> Always write through `client.collections`. If you write with Drizzle directly (`dbAdapter.db.insert(...)`), EzSync does not see the change and never syncs it. Reading with Drizzle is fine.
+> Always write through `client.collections`. If you write with Drizzle directly (`dbAdapter.db.insert(...)`), Ez Sync does not see the change and never syncs it. Reading with Drizzle is fine.
 
 ### Using React instead
 

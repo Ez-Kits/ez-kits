@@ -1,9 +1,9 @@
 ---
 title: Introduction
-description: What Hot Keys does, and which page to read first.
+description: What Ez Hot Keys does, and which page to read first.
 ---
 
-Hot Keys adds keyboard shortcuts to a web app. You list the keys and what each one does, and the library listens for them. It is about 3 kB when compressed and has no dependencies.
+Ez Hot Keys adds keyboard shortcuts to a web app. You list the keys and what each one does, and the library listens for them. It is about 3 kB when compressed and has no dependencies.
 
 ## What it can do
 

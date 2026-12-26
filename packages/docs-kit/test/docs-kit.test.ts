@@ -8,6 +8,13 @@ import { checkDocs, loadDocs, renderPage } from "../src/index.ts";
 const config = {
   name: "Demo",
   description: "A demo library.",
+  home: {
+    headline: "A demo",
+    highlights: [
+      { title: "One", text: "First.", page: "guides/a" },
+      { title: "Two", text: "Second.", page: "guides/a" },
+    ],
+  },
   status: "1.0",
   package: "@ez-kits/demo-{framework}",
   repository: "https://github.com/Ez-Kits/demo",
@@ -141,7 +148,8 @@ test("reports sidebar, redirect and frontmatter problems", async () => {
     { "guides/b.md": "---\ntitle: B\n---\n\nHi\n", "guides/c.md": `${head}Hi` },
     { redirects: { old: "guides/gone" } },
   );
-  assert.equal(found.length, 4);
+  // The sidebar page, both highlights, the redirect, and two pages.
+  assert.equal(found.length, 6);
   assert.ok(found.some((text) => text.includes("lists guides/a")));
   assert.ok(found.some((text) => text.includes("from old goes to")));
   assert.ok(found.some((text) => text.startsWith("guides/b.md:1 description")));
@@ -155,4 +163,27 @@ test("reports blocks that never end and unknown frameworks", async () => {
   assert.ok(found.some((text) => text.includes('Unknown framework "svelte"')));
   assert.ok(found.some((text) => text.includes("code block never ends")));
   assert.ok(found.some((text) => text.includes("::: block never ends")));
+});
+
+test("reports a highlight without a page for every framework", async () => {
+  const home = {
+    ...config.home,
+    highlights: [
+      config.home.highlights[0],
+      { title: "Two", text: "Second.", page: "guides/b" },
+    ],
+  };
+  assert.deepEqual(
+    await messages(
+      {
+        "guides/a.md": `${head}Text\n`,
+        "guides/b.md":
+          "---\ntitle: B\ndescription: B.\nframeworks: [vue]\n---\n\nText\n",
+      },
+      { home, sidebar: [{ title: "Guides", pages: ["guides/a", "guides/b"] }] },
+    ),
+    [
+      'docs.json:1 The highlight "Two" links to guides/b, which does not exist for React.',
+    ],
+  );
 });

@@ -18,7 +18,8 @@ import {
 } from "@ez-kits/docs-kit";
 import { demos } from "../demos.ts";
 import { type DocsSource, type Library, libraries } from "../libraries.ts";
-import { siteDescription, siteUrl } from "../site.ts";
+import { type Card, docsSeo, librarySeo, libraryTitle, siteSeo } from "../seo.ts";
+import { ownName, siteDescription, siteUrl } from "../site.ts";
 import { highlightSnippets } from "./highlight-snippets.ts";
 
 const site = fileURLToPath(new URL("..", import.meta.url));
@@ -91,6 +92,22 @@ function sitePage(page: DocsPage, slug: string, framework: Framework) {
   return lines.join("\n");
 }
 
+/** The library's home page. The component reads the rest from homes.json. */
+function homePage(slug: string, title: string, description: string) {
+  return `<script>
+import LibraryHome from "../components/LibraryHome.vue" with { island: "load" };
+</script>
+
+---
+title: ${JSON.stringify(title)}
+description: ${JSON.stringify(description)}
+library: ${slug}
+---
+
+<LibraryHome slug="${slug}" />
+`;
+}
+
 function agentPage(
   page: DocsPage,
   slug: string,
@@ -105,7 +122,17 @@ function agentPage(
 
 const index = [`# Ez Kits\n\n> ${siteDescription}\n`];
 const summary: Record<string, object> = {};
+const homes: object[] = [];
 const redirects: [string, string][] = [];
+const { card, head } = siteSeo();
+const cards: Card[] = [card];
+const heads: Record<string, object> = {
+  "/": head,
+  "/404": {
+    title: "No page here | Ez Kits",
+    meta: [{ name: "robots", content: "noindex" }],
+  },
+};
 
 for (const library of libraries) {
   const { slug } = library;
@@ -115,6 +142,26 @@ for (const library of libraries) {
   await rm(pagesDir, { recursive: true, force: true });
   await rm(publicDir, { recursive: true, force: true });
 
+  const about = { slug, ...config, headline: config.home.headline };
+  const seo = librarySeo(about);
+  cards.push(seo.card);
+  heads[`/${slug}`] = { ...seo.head, titleTemplate: "" };
+  await write(
+    join(site, "pages", `${slug}.md`),
+    homePage(slug, libraryTitle(about), config.description),
+  );
+  homes.push({
+    slug,
+    name: config.name,
+    description: config.description,
+    status: config.status,
+    package: config.package,
+    repository: config.repository,
+    frameworks: config.frameworks,
+    start: config.sidebar[0]!.pages[0],
+    highlights: config.home.highlights,
+  });
+
   // With one framework there is nothing to choose, so the pages do not name it.
   const only = config.frameworks.length === 1;
   const sidebars: Record<string, object[]> = {};
@@ -122,7 +169,7 @@ for (const library of libraries) {
     const has = (path: string) =>
       pages.get(path)!.frameworks.includes(framework);
     const base = `/${slug}/${framework}`;
-    index.push(`## ${config.name}${only ? "" : ` for ${frameworkNames[framework]}`}\n`);
+    index.push(`## ${ownName(config.name)}${only ? "" : ` for ${frameworkNames[framework]}`}\n`);
 
     sidebars[framework] = config.sidebar
       .map((group) => ({
@@ -146,12 +193,18 @@ for (const library of libraries) {
         join(publicDir, framework, `${path}.md`),
         agentPage(page, slug, framework, only),
       );
+      const seo = docsSeo(about, only ? undefined : frameworkNames[framework], {
+        path: `${base}/${path}`,
+        title,
+        description,
+      });
+      cards.push(seo.card);
+      heads[`${base}/${path}`] = seo.head;
       index.push(`- [${title}](${siteUrl}${base}/${path}.md): ${description}`);
     }
     index.push("");
 
     const home = `${base}/${config.sidebar[0]!.pages[0]}`;
-    if (framework === config.frameworks[0]) redirects.push([`/${slug}`, home]);
     redirects.push([base, home]);
     const old = `/${slug}/latest/docs/${framework}`;
     redirects.push([old, home]);
@@ -161,7 +214,7 @@ for (const library of libraries) {
   }
 
   summary[slug] = {
-    name: config.name,
+    name: ownName(config.name),
     status: config.status,
     repository: config.repository,
     frameworks: config.frameworks,
@@ -172,6 +225,9 @@ for (const library of libraries) {
 const generated = join(site, "generated");
 await write(join(site, "public/llms.txt"), index.join("\n"));
 await write(join(generated, "libraries.json"), JSON.stringify(summary));
+await write(join(generated, "homes.json"), JSON.stringify(homes));
+await write(join(generated, "heads.json"), JSON.stringify(heads));
+await write(join(generated, "cards.json"), JSON.stringify(cards));
 await write(join(generated, "redirects.json"), JSON.stringify(redirects));
 await write(
   join(generated, "snippets.json"),

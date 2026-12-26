@@ -3,7 +3,7 @@ title: What you can replace
 description: Which part to write yourself for which need.
 ---
 
-EzSync is a set of layers connected by small contracts. To support something new, implement the contract of **one** layer; the rest keeps working.
+Ez Sync is a set of layers connected by small contracts. To support something new, implement the contract of **one** layer; the rest keeps working.
 
 ```text
 sync client ─────► SyncAdapter       ← "sync with my backend"

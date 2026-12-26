@@ -69,6 +69,17 @@ function checkSidebar({ config, pages }: Docs, problems: Problem[]) {
           message: `docs.json does not list the framework ${name}.`,
         });
   }
+  for (const { title, page } of config.home.highlights) {
+    const missing = config.frameworks.filter(
+      (name) => !pages.get(page)?.frameworks.includes(name),
+    );
+    if (missing.length > 0)
+      problems.push({
+        file,
+        line: 1,
+        message: `The highlight "${title}" links to ${page}, which does not exist for ${missing.map((name) => frameworkNames[name]).join(", ")}.`,
+      });
+  }
   for (const [from, to] of Object.entries(config.redirects))
     if (!pages.has(to))
       problems.push({

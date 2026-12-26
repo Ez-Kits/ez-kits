@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import type { Framework } from "@ez-kits/docs-kit/schema";
+import { type Framework, frameworkNames } from "@ez-kits/docs-kit/schema";
 import { onMounted, ref, watch } from "vue";
 import CopyButton from "@/components/CopyButton.vue";
 import HotKeysScene from "@/components/HotKeysScene.vue";
 import ScrollbarScene from "@/components/ScrollbarScene.vue";
 import SiteHeader from "@/components/SiteHeader.vue";
 import SyncScene from "@/components/SyncScene.vue";
+import homes from "@/generated/homes.json";
 
 const framework = ref<Framework>("react");
 const strikes = ref(0);
@@ -15,12 +16,6 @@ onMounted(() => {
   if (saved === "vue" || saved === "solid") framework.value = saved;
   watch(framework, (value) => localStorage.setItem("ez-framework", value));
 });
-
-const libraries = [
-  { name: "Hot Keys", status: "0.5 alpha", frameworks: "React, Vue, Solid", install: "@ez-kits/hot-keys-react" },
-  { name: "Scrollbar", status: "2.0 stable", frameworks: "React, Vue, Solid", install: "@ez-kits/scrollbar-react" },
-  { name: "EzSync", status: "0.5, API may still change", frameworks: "React", install: "@ez-kits/sync-client-react" },
-];
 </script>
 
 <template>
@@ -63,15 +58,15 @@ const libraries = [
         <h2 class="title text-[clamp(34px,4vw,54px)] leading-tight">Which ones are ready</h2>
         <ul class="mt-6">
           <li
-            v-for="library in libraries"
-            :key="library.name"
+            v-for="library in homes"
+            :key="library.slug"
             class="grid items-center gap-x-6 gap-y-1 border-b border-line py-6 md:grid-cols-[1.1fr_1.2fr_1fr_1.7fr]"
           >
-            <h3 class="display text-[28px] tracking-[-0.02em]">{{ library.name }}</h3>
+            <h3 class="display text-[28px] tracking-[-0.02em]"><a :href="`/${library.slug}`" class="plain hover:underline">{{ library.name }}</a></h3>
             <p>{{ library.status }}</p>
-            <p class="text-soft">{{ library.frameworks }}</p>
+            <p class="text-soft">{{ library.frameworks.map((name) => frameworkNames[name as Framework]).join(", ") }}</p>
             <p class="flex items-center justify-between font-mono text-[14px]">
-              {{ library.install }}<CopyButton :text="`npm i ${library.install}`" />
+              {{ library.package.replace("{framework}", library.frameworks[0]!) }}<CopyButton :text="`npm i ${library.package.replace('{framework}', library.frameworks[0]!)}`" />
             </p>
           </li>
         </ul>

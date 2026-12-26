@@ -3,13 +3,17 @@ import { siteLinks } from "./site-links";
 import SiteLinks from "./SiteLinks.vue";
 import SiteLogo from "./SiteLogo.vue";
 
-defineProps<{ library?: string }>();
+defineProps<{
+  library?: string;
+  /** A docs page brings its own menu, and has contents to list. */
+  docs?: boolean;
+}>();
 </script>
 
 <template>
   <header class="bar mx-auto mt-3 flex w-[min(100%-24px,1280px)] items-center gap-x-[clamp(4px,1.6vw,20px)] py-1.5 pr-1.5 pl-[clamp(8px,3.6vw,20px)]">
     <a href="/" class="plain display flex items-center gap-2.5 text-[21px] tracking-[-0.01em] whitespace-nowrap">
-      <SiteLogo /><span :class="{ 'sr-only md:not-sr-only': library }">Ez Kits</span>
+      <SiteLogo /><span :class="{ 'sr-only md:not-sr-only': docs }">Ez Kits</span>
     </a>
     <nav aria-label="Libraries" class="ml-3 hidden gap-1 text-[15px] font-[550] md:flex">
       <a
@@ -23,7 +27,7 @@ defineProps<{ library?: string }>();
     </nav>
     <div class="flex-1" />
     <button
-      v-if="library"
+      v-if="docs"
       type="button"
       data-opens="contents"
       aria-expanded="false"
@@ -62,7 +66,7 @@ defineProps<{ library?: string }>();
     </button>
   </header>
   <!-- On docs pages, the list of pages is the menu. -->
-  <div v-if="!library" id="menu" tabindex="-1" class="panel hidden flex-col gap-5">
+  <div v-if="!docs" id="menu" tabindex="-1" class="panel hidden flex-col gap-5">
     <SiteLinks />
     <button type="button" data-toggle-theme class="min-h-11 rounded-full border border-line bg-glass px-4 text-base font-medium">Switch light or dark</button>
   </div>

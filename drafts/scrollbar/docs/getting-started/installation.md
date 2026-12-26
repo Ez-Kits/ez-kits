@@ -1,6 +1,6 @@
 ---
 title: Installation
-description: Install Scrollbar and make a first area scroll.
+description: Install Ez Scrollbar and make a first area scroll.
 ---
 
 ## Install the package

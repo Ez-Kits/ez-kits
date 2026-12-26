@@ -187,7 +187,7 @@ export function createOperations<C extends CollectionConfigMap>(
 }
 ```
 
-Pulled changes are applied through these operations too: EzSync calls `getOptional`, then `update` if the row exists or `insert` if not, and `delete` for deletes. A local `upsert` decides the same way, inside its transaction. One `commitLocalMutation` can carry many rows (a `*Many` call or a `client.transaction`): `mutate` writes them all, then `persistOutboxEvent` saves every event.
+Pulled changes are applied through these operations too: Ez Sync calls `getOptional`, then `update` if the row exists or `insert` if not, and `delete` for deletes. A local `upsert` decides the same way, inside its transaction. One `commitLocalMutation` can carry many rows (a `*Many` call or a `client.transaction`): `mutate` writes them all, then `persistOutboxEvent` saves every event.
 
 ## Step 4: the adapter
 

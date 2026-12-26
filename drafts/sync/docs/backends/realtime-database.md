@@ -76,7 +76,7 @@ defineRealtimeDBCollectionSyncAdapterConfig({
 
 ## Show rows on the first sync
 
-On a collection's first pull on a device (no checkpoint yet), every child arrives through the listeners before the pull is done. Read a few first, and tell EzSync how many to expect:
+On a collection's first pull on a device (no checkpoint yet), every child arrives through the listeners before the pull is done. Read a few first, and tell Ez Sync how many to expect:
 
 ```ts
 import { get, limitToLast, orderByChild, query, ref } from "firebase/database";
@@ -123,13 +123,13 @@ Set `revisionField` to detect conflicts exactly, without device clocks. Your sec
 
 ## Security rules and errors
 
-| Error                                                  | EzSync does                                               |
+| Error                                                  | Ez Sync does                                               |
 | ------------------------------------------------------ | --------------------------------------------------------- |
 | `PERMISSION_DENIED` (rules or `.validate` refused it)  | **Parks** the write and reports it with `onPushRejected`. |
 | An invalid path or value refused by the SDK right away | **Parks** the write.                                      |
 | Anything else (`DISCONNECTED`, `EXPIRED_TOKEN`, ...)   | Retries with backoff.                                     |
 
-See [Handle refused writes](../guides/rejected-writes.md). Because one multipath update is all-or-nothing, a refused update fails every write in it. EzSync then splits the push into smaller pieces until it finds the refused write, and pushes the others.
+See [Handle refused writes](../guides/rejected-writes.md). Because one multipath update is all-or-nothing, a refused update fails every write in it. Ez Sync then splits the push into smaller pieces until it finds the refused write, and pushes the others.
 
 ## One collection only
 
