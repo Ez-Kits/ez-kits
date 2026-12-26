@@ -26,8 +26,21 @@ await writeFile(
   `${[...exact, ...wildcards].map(([from, to]) => `${from} ${to} 301`).join("\n")}\n`,
 );
 
-// The plain copies are for agents. Search results should show the real pages.
-await writeFile(join(out, "_headers"), "/*.md\n  X-Robots-Tag: noindex\n");
+await writeFile(
+  join(out, "_headers"),
+  // The plain copies are for agents. Search results should show the real pages.
+  `/*.md
+  X-Robots-Tag: noindex
+# Names in this folder change with the content. Without this, the browser asks
+# for the fonts again on every page, and the text flashes until they arrive.
+/assets/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+# The sky keeps its name when it changes, so it is kept for a day.
+${["/galaxy.webp", "/galaxy-light.webp", "/stars.svg"]
+  .map((path) => `${path}\n  ! Cache-Control\n  Cache-Control: public, max-age=86400, stale-while-revalidate=604800\n`)
+  .join("")}`,
+);
 
 const cards: Card[] = JSON.parse(
   await readFile(join(site, "generated/cards.json"), "utf8"),
@@ -52,6 +65,24 @@ await writeFile(
 await writeFile(
   join(out, "robots.txt"),
   `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`,
+);
+
+// The browser finds fonts late, in the stylesheet, so name the ones that every
+// page needs at the top.
+const fonts = files.filter((file) =>
+  /^assets\/(archivo-latin-wdth-(normal|italic)|jetbrains-mono-latin-wght-normal)-.{8}\.woff2$/.test(
+    file,
+  ),
+);
+if (fonts.length !== 3) throw new Error(`Expected 3 fonts to preload, found ${fonts}`);
+const preloads = fonts
+  .map((file) => `<link rel="preload" href="/${file}" as="font" type="font/woff2" crossorigin>`)
+  .join("");
+await Promise.all(
+  html.map(async (file) => {
+    const text = await readFile(join(out, file), "utf8");
+    await writeFile(join(out, file), text.replace("<title>", `${preloads}<title>`));
+  }),
 );
 
 const { index } = await createIndex();
