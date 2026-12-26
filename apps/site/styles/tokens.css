@@ -23,8 +23,11 @@
   --galaxy: url("/galaxy.webp");
   --galaxy-blend: screen;
   --star-filter: none;
-  --cap: linear-gradient(#34466f, #1e2b4b);
-  --cap-shadow: 0 12px 0 #0d1528, 0 28px 44px rgb(0 0 0 / 0.5), inset 0 1px 0 #7e96cc;
+  --metal: linear-gradient(155deg, #fff, #dbe6fb 35%, #a9bfe6 72%, #869cce);
+  --metal-edge: #566a9d;
+  --on-metal: #0d1730;
+  --charge: linear-gradient(155deg, #fff7bf, #ffe23d 42%, #ffb000);
+  --charge-edge: #c77800;
   --lift: 0 30px 80px rgb(0 0 0 / 0.4);
   --leaf: #2fe08a;
   color-scheme: dark;
@@ -52,8 +55,9 @@
   --galaxy: url("/galaxy-light.webp");
   --galaxy-blend: multiply;
   --star-filter: invert(1) brightness(0.55);
-  --cap: linear-gradient(#fff, #eaf0fb);
-  --cap-shadow: 0 12px 0 #b7c4de, 0 26px 34px rgb(24 40 84 / 0.2), inset 0 0 0 1px #cdd8ec;
+  --metal: linear-gradient(155deg, #2c5580, #173a60 35%, #101a30 80%);
+  --metal-edge: #050a16;
+  --on-metal: #f4f8ff;
   --lift: 0 24px 60px rgb(30 50 110 / 0.12);
   color-scheme: light;
 }

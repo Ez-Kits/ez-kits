@@ -85,7 +85,7 @@ const step = "plain flex min-h-21 flex-[1_1_200px] flex-col justify-center round
       <main class="min-w-0 flex-1 px-[clamp(16px,4.5vw,60px)] pt-9 pb-18" data-pagefind-body :data-pagefind-filter="`framework:${matter.framework}`">
         <h1
           class="title leading-[1.02] text-balance [overflow-wrap:anywhere]"
-          :class="matter.page!.startsWith('api/') ? 'text-[clamp(30px,3.7vw,46px)]' : 'text-[clamp(44px,5vw,66px)]'"
+          :class="matter.page!.startsWith('api/') ? 'text-[clamp(28px,3.5vw,44px)]' : 'text-[clamp(44px,5vw,66px)]'"
         >{{ matter.title }}</h1>
         <p class="mt-5 max-w-[44ch] text-[22px] leading-[1.45] text-balance text-soft">{{ matter.description }}</p>
         <div class="void-md"><slot /></div>

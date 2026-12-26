@@ -14,9 +14,9 @@ const tips = [
   "The bar looks the same in Chrome, Firefox and Safari.",
 ];
 const looks = {
-  slim: { name: "Slim", track: "w-1.5 rounded-full", thumb: "rounded-full bg-ink" },
-  round: { name: "Round", track: "w-5 rounded-full bg-ink/12 p-1", thumb: "rounded-full bg-bolt" },
-  block: { name: "Block", track: "w-8 bg-ink/12", thumb: "grip bg-green" },
+  slim: { name: "Slim", track: "w-1.5 rounded-full bg-ink/12", thumb: "rounded-full metal", small: "" },
+  round: { name: "Round", track: "w-5 rounded-full bg-ink/12", thumb: "rounded-full charge", small: "" },
+  sharp: { name: "Sharp", track: "w-7 bg-linear-to-r from-transparent from-48% via-ink/25 via-50% to-transparent to-52%", thumb: "shard", small: "small" },
 };
 const look = ref<keyof typeof looks>("round");
 </script>
@@ -34,24 +34,24 @@ const look = ref<keyof typeof looks>("round");
         :key="key"
         type="button"
         :aria-pressed="look === key"
-        class="flex min-h-28 max-w-24 flex-1 flex-col items-center justify-between rounded-2xl border py-3 text-[15px] font-semibold"
-        :class="look === key ? 'border-ink bg-panel' : 'border-line text-soft hover:border-soft'"
+        class="flex min-h-28 max-w-24 flex-1 flex-col items-center justify-between pane rounded-2xl py-3 text-[15px] font-semibold"
+        :class="look === key ? 'border-bolt' : 'border-line text-soft hover:border-soft'"
         @click="look = key"
       >
-        <span aria-hidden="true" class="h-14" :class="option.track"><span class="block h-7" :class="option.thumb" /></span>
+        <span aria-hidden="true" class="h-14" :class="option.track"><span class="block h-7" :class="[option.thumb, option.small]" /></span>
         {{ option.name }}
       </button>
     </div>
   </div>
-  <div class="window relative h-[clamp(400px,42vw,540px)]">
+  <div class="pane relative h-[clamp(400px,42vw,540px)]">
     <div
       ref="area"
-      class="no-native-bar absolute inset-0 overflow-y-auto py-4 pr-24 pl-[clamp(22px,3.4vw,48px)] text-[clamp(19px,2vw,25px)] leading-[1.35]"
+      class="lines display no-native-bar absolute inset-0 overflow-y-auto py-4 pr-24 pl-[clamp(22px,3.4vw,48px)] text-[clamp(24px,3vw,40px)] leading-[1.12]"
       tabindex="0"
       role="region"
       aria-label="Scrolling example"
     >
-      <p v-for="tip in tips" :key="tip" class="py-[clamp(20px,2.8vw,36px)] text-pretty">{{ tip }}</p>
+      <p v-for="tip in tips" :key="tip" class="py-[clamp(14px,1.8vw,24px)] text-balance">{{ tip }}</p>
     </div>
     <div class="absolute inset-y-6 right-6 flex w-8 justify-center">
       <VerticalScrollBar

@@ -21,51 +21,49 @@ const pages = [
     :href="`/hot-keys/${framework}/getting-started/introduction`"
     link="Read the Hot Keys docs"
   >Shortcuts, key sequences and scopes in about 3 kB.</LibraryIntro>
-  <div class="mt-[clamp(32px,4vw,56px)]">
-    <div class="window grid md:grid-cols-[1.12fr_1fr]">
-      <div class="home-code min-w-0">
-        <div class="flex items-center justify-between p-2">
-          <div role="group" aria-label="Framework" class="flex gap-1">
-            <button
-              v-for="(name, key) in frameworkNames"
-              :key="key"
-              type="button"
-              :aria-pressed="framework === key"
-              class="min-h-11 rounded-xl px-4 text-[15px] font-semibold"
-              :class="framework === key ? 'bg-ink/12' : 'text-soft'"
-              @click="framework = key"
-            >{{ name }}</button>
+  <div class="relative mt-[clamp(32px,4vw,56px)]">
+    <div aria-hidden="true" class="sky stage"><div class="stars" /></div>
+    <div class="relative grid gap-x-[clamp(24px,5vw,72px)] gap-y-14 md:grid-cols-[1.15fr_1fr]">
+      <div class="min-w-0">
+        <div class="home-code pane">
+          <div class="flex items-center justify-between p-2">
+            <div role="group" aria-label="Framework" class="flex gap-1">
+              <button
+                v-for="(name, key) in frameworkNames"
+                :key="key"
+                type="button"
+                :aria-pressed="framework === key"
+                class="min-h-11 rounded-xl px-4 text-[15px] font-semibold"
+                :class="framework === key ? 'bg-ink/12' : 'text-soft'"
+                @click="framework = key"
+              >{{ name }}</button>
+            </div>
+            <CopyButton :text="snippets[framework].code" />
           </div>
-          <CopyButton :text="snippets[framework].code" />
+          <pre tabindex="0" class="pb-18!"><code v-html="snippets[framework].html" /></pre>
         </div>
-        <pre tabindex="0" class="md:min-h-104"><code v-html="snippets[framework].html" /></pre>
+        <div class="keys-over relative flex flex-wrap items-end gap-x-9 gap-y-7">
+          <KeySequence v-model:done="open" />
+        </div>
       </div>
-      <div class="relative wallpaper min-h-104 overflow-hidden p-[clamp(16px,2.6vw,36px)]">
-        <div class="h-full rounded-2xl bg-ground/92 p-[clamp(18px,2.4vw,32px)] ring-1 ring-line">
-          <p class="text-sm text-soft">Example editor</p>
-          <p class="mt-3 text-[26px] leading-tight font-[640] tracking-[-0.02em]">Weekend in Da Lat</p>
-          <p class="mt-3 max-w-[36ch] text-soft">Take the early bus on Saturday. Walk around the lake, then find a place for hot soy milk at the night market.</p>
-          <p class="mt-3 max-w-[36ch] text-soft">Rent a scooter on Sunday and ride out to the waterfall. Bring a rain jacket, and leave before noon to miss the crowds.</p>
-        </div>
-        <div v-if="open" class="pop absolute inset-x-[clamp(28px,4.6vw,64px)] top-[clamp(28px,4.6vw,68px)] rounded-2xl bg-ground shadow-lift ring-1 ring-bolt">
-          <div class="flex items-center justify-between border-b border-line py-1.5 pr-1.5 pl-5 text-soft">
+      <div class="min-h-68 self-center">
+        <div class="pane" :class="{ struck: open }">
+          <div class="flex min-h-16 items-center justify-between pr-2 pl-6 text-lg text-soft">
             Search docs
-            <button type="button" class="min-h-11 px-3.5 text-[15px] font-semibold text-ink" @click="open = false">Close</button>
+            <button v-if="open" type="button" class="min-h-11 px-4 text-[15px] font-semibold text-ink" @click="open = false">Close</button>
+            <span v-else class="pr-4 font-mono text-sm">Ctrl, K</span>
           </div>
-          <ul class="p-2">
+          <ul v-if="open" class="pop border-t border-line p-3">
             <li v-for="(page, index) in pages" :key="page.path">
               <a
                 :href="`/hot-keys/${framework}/${page.path}`"
-                class="plain flex min-h-11 items-center rounded-lg px-3"
-                :class="{ 'bg-ink/10 font-semibold': index === 0 }"
+                class="plain display flex min-h-14 items-center rounded-xl px-4 text-[clamp(21px,2.2vw,28px)] tracking-[-0.02em]"
+                :class="index === 0 ? 'charge text-on-bolt hover:text-on-bolt' : 'hover:bg-ink/10'"
               >{{ page.title }}</a>
             </li>
           </ul>
         </div>
       </div>
-    </div>
-    <div class="keys-over relative flex flex-wrap items-end gap-x-8 gap-y-7">
-      <KeySequence v-model:done="open" />
     </div>
   </div>
 </template>

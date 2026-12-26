@@ -39,9 +39,9 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="flex items-center gap-[clamp(12px,2vw,22px)]">
-    <button type="button" class="cap" :class="{ down: step >= 1 }" @click="press('ctrl')">Ctrl</button>
-    <button type="button" class="cap" :class="{ down: step >= 2 }" @click="press('k')">K</button>
+  <div class="flex items-center gap-[clamp(10px,1.6vw,18px)]">
+    <button type="button" class="cap" :class="{ down: step >= 1 }" @click="press('ctrl')"><span class="display">Ctrl</span></button>
+    <button type="button" class="cap" :class="{ down: step >= 2 }" @click="press('k')"><span class="display">K</span></button>
   </div>
   <p class="text-[19px] font-[550]" :role="done ? 'status' : undefined">
     {{ ["Press Ctrl, then K.", "Good. Now K.", "That opened search."][step] }}

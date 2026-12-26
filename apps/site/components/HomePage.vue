@@ -52,21 +52,22 @@ const libraries = [
       <section id="hot-keys" class="pt-[clamp(24px,4vw,56px)]">
         <HotKeysScene v-model:framework="framework" />
       </section>
-      <section id="scrollbar" class="grid items-center gap-x-[clamp(32px,6vw,88px)] gap-y-10 pt-[clamp(110px,14vw,200px)] md:grid-cols-[1fr_1.25fr]">
+      <section id="scrollbar" class="relative grid items-center gap-x-[clamp(32px,6vw,88px)] gap-y-10 pt-[clamp(110px,14vw,200px)] md:grid-cols-[1fr_1.25fr]">
+        <div aria-hidden="true" class="sky stage flip"><div class="stars" /></div>
         <ScrollbarScene />
       </section>
       <section id="sync" class="pt-[clamp(110px,14vw,200px)]">
         <SyncScene />
       </section>
       <section class="pt-[clamp(110px,14vw,200px)]">
-        <h2 class="title text-[clamp(32px,3.6vw,48px)] leading-tight">Which ones are ready</h2>
+        <h2 class="title text-[clamp(34px,4vw,54px)] leading-tight">Which ones are ready</h2>
         <ul class="mt-6">
           <li
             v-for="library in libraries"
             :key="library.name"
             class="grid items-center gap-x-6 gap-y-1 border-b border-line py-6 md:grid-cols-[1.1fr_1.2fr_1fr_1.7fr]"
           >
-            <h3 class="text-[26px] font-[640] tracking-[-0.02em]">{{ library.name }}</h3>
+            <h3 class="display text-[28px] tracking-[-0.02em]">{{ library.name }}</h3>
             <p>{{ library.status }}</p>
             <p class="text-soft">{{ library.frameworks }}</p>
             <p class="flex items-center justify-between font-mono text-[14px]">
@@ -76,7 +77,7 @@ const libraries = [
         </ul>
       </section>
       <section class="grid gap-x-16 gap-y-6 pt-[clamp(80px,9vw,130px)] md:grid-cols-2">
-        <h2 class="title text-[clamp(32px,3.6vw,48px)] leading-tight text-balance">Your coding agent can read these docs too</h2>
+        <h2 class="title text-[clamp(34px,4vw,54px)] leading-tight text-balance">Your coding agent can read these docs too</h2>
         <div class="text-lg">
           <p class="max-w-[46ch]">Add <code class="font-mono text-[.9em]">.md</code> to any docs address to get the page as plain text. One file lists them all.</p>
           <a href="/llms.txt" class="mt-3 inline-flex min-h-11 items-center font-[600]">Open llms.txt</a>
