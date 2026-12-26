@@ -1,0 +1,32 @@
+{
+  "name": "Scrollbar",
+  "description": "Scrollbars that you style yourself, over the browser's own scrolling.",
+  "status": "2.0",
+  "package": "@ez-kits/scrollbar-{framework}",
+  "repository": "https://github.com/Ez-Kits/scrollbar",
+  "frameworks": ["react", "vue", "solid"],
+  "sidebar": [
+    {
+      "title": "Get started",
+      "pages": ["getting-started/introduction", "getting-started/installation"]
+    },
+    {
+      "title": "Guides",
+      "pages": ["guides/styling"]
+    },
+    {
+      "title": "API",
+      "pages": ["api/scroll-bar"]
+    }
+  ],
+  "redirects": {
+    "getting-started/introduction": "getting-started/introduction",
+    "getting-started/installation": "getting-started/installation",
+    "usage/basic-usage": "getting-started/installation",
+    "usage/custom-styling": "guides/styling",
+    "usage/vertical-only": "api/scroll-bar",
+    "usage/horizontal-only": "api/scroll-bar",
+    "example": "getting-started/installation",
+    "components/scroll-bar": "api/scroll-bar"
+  }
+}

@@ -12,7 +12,8 @@ dist
 !.env.example
 
 # Written by `pnpm --filter @ez-kits/site sync`
-apps/site/pages/hot-keys
-apps/site/public/hot-keys
+# Written by pnpm sync, one folder per library
+apps/site/pages/*/
+apps/site/public/*/
 apps/site/public/llms.txt
 apps/site/generated

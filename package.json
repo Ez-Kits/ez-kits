@@ -9,7 +9,7 @@
     "build": "pnpm --filter @ez-kits/site build",
     "preview": "wrangler dev",
     "check": "pnpm docs:check && pnpm typecheck && pnpm test",
-    "docs:check": "ez-docs check drafts/hot-keys/docs",
+    "docs:check": "ez-docs check drafts/hot-keys/docs && ez-docs check drafts/scrollbar/docs",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test"
   },

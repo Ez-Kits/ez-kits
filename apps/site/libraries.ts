@@ -17,4 +17,9 @@ export const libraries: Library[] = [
     // { type: "git", repository: "https://github.com/Ez-Kits/hot-keys", branch: "docs/0", path: "docs" }
     source: { type: "path", path: "drafts/hot-keys/docs" },
   },
+  {
+    slug: "scrollbar",
+    // Moves to the scrollbar repository the same way.
+    source: { type: "path", path: "drafts/scrollbar/docs" },
+  },
 ];
