@@ -13,18 +13,14 @@ export interface Library {
 export const libraries: Library[] = [
   {
     slug: "hot-keys",
-    // Moves to the hot-keys repository as
-    // { type: "git", repository: "https://github.com/Ez-Kits/hot-keys", branch: "docs/0", path: "docs" }
-    source: { type: "path", path: "drafts/hot-keys/docs" },
+    source: { type: "git", repository: "https://github.com/Ez-Kits/hot-keys", branch: "docs/0", path: "docs" },
   },
   {
     slug: "scrollbar",
-    // Moves to the scrollbar repository the same way.
-    source: { type: "path", path: "drafts/scrollbar/docs" },
+    source: { type: "git", repository: "https://github.com/Ez-Kits/scrollbar", branch: "docs/2", path: "docs" },
   },
   {
     slug: "sync",
-    // Moves to the sync repository the same way.
-    source: { type: "path", path: "drafts/sync/docs" },
+    source: { type: "git", repository: "https://github.com/Ez-Kits/sync", branch: "docs/0", path: "docs" },
   },
 ];

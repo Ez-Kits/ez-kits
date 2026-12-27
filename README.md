@@ -11,7 +11,7 @@ pnpm install
 pnpm dev      # site with live reload, without search
 pnpm build    # full build in apps/site/dist/client, with search
 pnpm preview  # serve that build as Cloudflare does, on port 8787
-pnpm check    # docs, types and tests. Run pnpm build once first
+pnpm check    # types and tests. Run pnpm build once first
 pnpm test:demos  # uses every live demo in Chrome. Run pnpm build first
 pnpm test:lighthouse  # speed, search engine and accessibility scores. Run pnpm build first
 ```
@@ -21,13 +21,10 @@ pnpm test:lighthouse  # speed, search engine and accessibility scores. Run pnpm 
 - `apps/site`: the site. `libraries.ts` lists the libraries and where their docs are.
 - `apps/demos`: builds the live demos at the end of the guides, and tests them.
 - `packages/docs-kit`: reads, checks and renders library docs. Its command is `ez-docs check <folder>`.
-- `drafts/hot-keys/docs`: the Hot Keys docs in the new format, until they move to the hot-keys repository.
-- `drafts/scrollbar/docs`: the Scrollbar docs in the new format, until they move to the scrollbar repository. They describe version 2.0.2.
-- `drafts/sync/docs`: the Ez Sync docs in the new format, converted from the `docs` folder of the sync repository at version 0.5.0.
 
 ## How docs reach the site
 
-1. `pnpm sync` reads each library's docs from a folder here, or from a branch of the library's own repository.
+1. `pnpm sync` reads each library's docs from a branch of the library's own repository.
 2. It checks them, and stops the build at any problem, with the file and line.
 3. It writes one page for each framework, a home page for the library, a plain Markdown copy for agents, `llms.txt`, and redirects from the old addresses.
 
