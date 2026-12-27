@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node", "vite/client", "@void/md/pages"],
+    "resolveJsonModule": true,
+    "paths": { "@/*": ["./*"] }
+  },
+  "include": ["*.ts", "scripts", "components", "pages/*.vue"]
+}

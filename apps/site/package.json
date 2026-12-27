@@ -1,0 +1,39 @@
+{
+  "name": "@ez-kits/site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync": "node scripts/sync-docs.ts",
+    "demos": "node ../demos/scripts/build.ts",
+    "dev": "pnpm sync && pnpm demos && vite",
+    "build": "pnpm sync && pnpm demos && vite build && node scripts/finish-build.ts",
+    "typecheck": "vue-tsc -p .",
+    "test:lighthouse": "node scripts/lighthouse.ts"
+  },
+  "dependencies": {
+    "@ez-kits/docs-kit": "workspace:*",
+    "@ez-kits/hot-keys-core": "0.5.2",
+    "@ez-kits/scrollbar-core": "2.0.2",
+    "@ez-kits/scrollbar-vue": "2.0.2",
+    "@fontsource-variable/archivo": "6.0.0",
+    "@fontsource-variable/jetbrains-mono": "6.0.0",
+    "@pierre/highlights": "0.7.0",
+    "@void/md": "1.20.1",
+    "@void/vue": "1.20.1",
+    "void": "1.20.1",
+    "vue": "3.5.48"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "26.6.12",
+    "chrome-launcher": "1.2.3",
+    "lighthouse": "13.9.1",
+    "pagefind": "1.6.0",
+    "satori": "0.67.1",
+    "sharp": "0.35.5",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "vite": "8.4.6",
+    "vue-tsc": "3.4.4"
+  }
+}

@@ -1,0 +1,8 @@
+packages:
+  - apps/*
+  - apps/demos/libraries/*
+  - packages/*
+onlyBuiltDependencies:
+  - esbuild
+  - sharp
+  - workerd

@@ -1,0 +1,52 @@
+# A library calls this from its own repository, to check a change of its docs or its code:
+# it builds the site with those docs, and tries the live demos with those packages.
+name: Check library docs
+
+on:
+  workflow_call:
+    inputs:
+      library:
+        description: The library's name in apps/site/libraries.ts, for example hot-keys.
+        type: string
+        required: true
+      packages:
+        description: The artifact with the library's packed packages. Leave it out to use the versions on npm.
+        type: string
+      site:
+        description: The branch of ez-kits to use.
+        type: string
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      EZ_DOCS: ${{ inputs.library }}=${{ github.workspace }}/library/docs
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Ez-Kits/ez-kits
+          ref: ${{ inputs.site }}
+      - uses: actions/checkout@v4
+        with:
+          path: library
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm ez-docs check library/docs
+      - if: inputs.packages
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.packages }}
+          path: packed
+      - if: inputs.packages
+        run: node apps/demos/scripts/use-packages.ts packed
+      - run: pnpm build
+      - run: pnpm test:demos "$LIBRARY/"
+        env:
+          LIBRARY: ${{ inputs.library }}

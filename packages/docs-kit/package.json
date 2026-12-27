@@ -1,0 +1,21 @@
+{
+  "name": "@ez-kits/docs-kit",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Reads, checks and renders Ez Kits library docs",
+  "bin": { "ez-docs": "./src/cli.ts" },
+  "exports": { ".": "./src/index.ts", "./schema": "./src/schema.ts" },
+  "scripts": {
+    "test": "node --test 'test/*.test.ts'",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "typescript": "7.1.2"
+  }
+}

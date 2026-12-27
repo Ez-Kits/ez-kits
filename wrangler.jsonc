@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ez-kits",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "apps/site/dist/client",
+    "not_found_handling": "404-page"
+  },
+  // Lets pull requests get their own preview link.
+  "previews": {}
+}

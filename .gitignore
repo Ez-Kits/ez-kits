@@ -1,24 +1,21 @@
-# Nuxt dev/build outputs
-.output
-.data
-.nuxt
-.nitro
-.cache
-dist
-
-# Node dependencies
 node_modules
-
-# Logs
-logs
+dist
+.void
+.void-wrangler.jsonc
+.cloudflare
+.wrangler
+.cache
 *.log
-
-# Misc
 .DS_Store
-.fleet
-.idea
-
-# Local env files
 .env
 .env.*
 !.env.example
+
+# Written by the build, one folder per library
+apps/site/pages/*/
+apps/site/pages/*.md
+apps/site/public/*/
+apps/site/public/llms.txt
+apps/site/generated
+apps/demos/libraries/*/generated
+.lighthouse

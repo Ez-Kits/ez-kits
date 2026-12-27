@@ -1,75 +1,107 @@
-# Nuxt Minimal Starter
+# Ez Kits
 
-Look at the [Nuxt documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+The documentation site for the Ez Kits libraries, built with [Void](https://void.cloud) and Vue.
 
-## Setup
+## Run it
 
-Make sure to install dependencies:
+You need Node 24.22 or newer and pnpm.
 
 ```bash
-# npm
-npm install
-
-# pnpm
 pnpm install
-
-# yarn
-yarn install
-
-# bun
-bun install
+pnpm dev      # site with live reload, without search
+pnpm build    # full build in apps/site/dist/client, with search
+pnpm preview  # serve that build as Cloudflare does, on port 8787
+pnpm check    # docs, types and tests. Run pnpm build once first
+pnpm test:demos  # uses every live demo in Chrome. Run pnpm build first
+pnpm test:lighthouse  # speed, search engine and accessibility scores. Run pnpm build first
 ```
 
-## Development Server
+## What is where
 
-Start the development server on `http://localhost:3000`:
+- `apps/site`: the site. `libraries.ts` lists the libraries and where their docs are.
+- `apps/demos`: builds the live demos at the end of the guides, and tests them.
+- `packages/docs-kit`: reads, checks and renders library docs. Its command is `ez-docs check <folder>`.
+- `drafts/hot-keys/docs`: the Hot Keys docs in the new format, until they move to the hot-keys repository.
+- `drafts/scrollbar/docs`: the Scrollbar docs in the new format, until they move to the scrollbar repository. They describe version 2.0.2.
+- `drafts/sync/docs`: the Ez Sync docs in the new format, converted from the `docs` folder of the sync repository at version 0.5.0.
+
+## How docs reach the site
+
+1. `pnpm sync` reads each library's docs from a folder here, or from a branch of the library's own repository.
+2. It checks them, and stops the build at any problem, with the file and line.
+3. It writes one page for each framework, a home page for the library, a plain Markdown copy for agents, `llms.txt`, and redirects from the old addresses.
+
+## Docs in the library's own repository
+
+The docs of a library live in its repository, in `docs/`, next to the code they describe. Two workflows here do the work, and a library calls them:
+
+- `check-library-docs.yml` runs on the library's pull requests. It builds this site with the docs of the pull request, and tries the live demos with its packages.
+- `publish-library-docs.yml` runs after a release. It copies `docs/` to a branch named after the major version, such as `docs/2`, and starts a build of ez-kits.org. Run the library's Docs workflow by hand to publish a change of the docs without a release.
+
+Each library needs the secret `EZ_KITS_DEPLOY_HOOK`: the address of a deploy hook for `main`, from the Worker's settings in Cloudflare (Builds, Deploy Hooks).
+
+To see docs that you are writing in a checkout of the library next to this one:
 
 ```bash
-# npm
-npm run dev
-
-# pnpm
-pnpm dev
-
-# yarn
-yarn dev
-
-# bun
-bun run dev
+EZ_DOCS=hot-keys=../hot-keys/docs pnpm dev
 ```
 
-## Production
+The live site runs the demos with the newest release of the major version that the docs describe. Elsewhere, the lockfile decides.
 
-Build the application for production:
+## Search engines and social apps
 
-```bash
-# npm
-npm run build
+`apps/site/seo.ts` holds the share tags and the structured data of every page. The build writes the sitemap, `robots.txt`, `_headers` and one share image per page, and stops when a page misses one of them.
 
-# pnpm
-pnpm build
+## Write a page
 
-# yarn
-yarn build
+A library has one set of docs for all its frameworks. `docs.json` holds the name, the text of the library's home page, the sidebar and the redirects. Write the name without "Ez": menus and the homepage show "Hot Keys", and the library's own pages show "Ez Hot Keys". A page is Markdown:
 
-# bun
-bun run build
+````md
+---
+title: Key sequences
+description: Run an action when keys are pressed one after another.
+---
+
+Text for every framework, with a [link to a page](scopes.md).
+
+```tsx framework=react file=Editor.tsx {3}
+// The React version. {3} highlights line 3.
 ```
 
-Locally preview production build:
-
-```bash
-# npm
-npm run preview
-
-# pnpm
-pnpm preview
-
-# yarn
-yarn preview
-
-# bun
-bun run preview
+```vue framework=vue file=Editor.vue
+<!-- The Vue version, right after it. -->
 ```
 
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+:::only{solid}
+Text for Solid only.
+:::
+````
+
+Add `frameworks: [vue]` at the top of a page that only some frameworks have.
+
+## Library home pages
+
+`LibraryHome.vue` builds the page of every library: the name, the install command, the setup code from the installation page (or the quick start), and the `highlights` in `docs.json`. A library can add a large scene (`<Name>Scene.vue`) and a set of live features (`<Name>Features.vue`), listed in `scenes`. Then `highlights` holds what those do not show yet.
+
+## Live demos
+
+Every guide ends with a live demo that runs the code blocks of that guide, once for each framework. The build takes the blocks from the page, so a guide with broken code stops the build or fails `pnpm test:demos`. `ez-docs check` reports a page in `guides/` without a demo. Other pages may have one too.
+
+A demo lives with the docs, in `demos/<page>/`:
+
+- `demo.ts` lists the tabs. It imports the guide's code by heading: `./<heading>/<file>` for a block with `file=`, and `./<heading>/src/example` (then `example-2`) for one without.
+- `test.ts` does in a browser what the guide says, and fails if the result is not there.
+- `files/` holds files that the guide leaves to the reader. `name.react.ts` is what `./name` means in React.
+- `demos/provider.<framework>`, `demos/files/` and `demos/stand-ins/` serve all demos of the library. Stand-ins replace what a browser does not have, such as Firebase or `cloudflare:workers`.
+
+At the top of a page, `buildsOn: [getting-started/quick-start]` adds the code of pages that the reader has already followed, and `demo: false` says that a guide has no code to run. The versions of the libraries are in `apps/demos/libraries/<library>/package.json`.
+
+After a build, the log names the code that no demo runs.
+
+## Lighthouse
+
+`pnpm test:lighthouse` scores the home page, each library's page and one of its guides, on a phone and on a computer. SEO, accessibility and best practices must score 100, and performance 90 or more. Pull requests run it too. The 404 page is left out, because it asks search engines to skip it.
+
+## Deploys
+
+Cloudflare builds every push with `npm run build`. A push to `main` goes live on ez-kits.org. A push to a pull request gets a preview link, which Cloudflare posts in a comment there.
