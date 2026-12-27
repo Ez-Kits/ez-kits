@@ -46,7 +46,7 @@ onBeforeUnmount(() => clearTimeout(timer));
       name="Sync"
       href="/sync/react/getting-started/introduction"
       link="Read the Sync docs"
-    >A real SQL database in the browser. It works offline, then catches up.</LibraryIntro>
+    >A local-first sync engine. Your app works offline, then catches up.</LibraryIntro>
     <div class="flex flex-wrap gap-2.5 pb-1">
       <button type="button" class="pill bg-bolt text-on-bolt" @click="add">{{ laptop === all ? "Start again" : "Add a star" }}</button>
       <button type="button" class="pill pill-quiet" @click="flip">{{ online ? "Go offline" : "Go online" }}</button>
