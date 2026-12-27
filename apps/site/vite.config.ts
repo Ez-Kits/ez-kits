@@ -17,6 +17,18 @@ const demoAddresses: Plugin = {
   },
 };
 
+/**
+ * The "#" beside a heading is hidden from screen readers, so the Tab key has to
+ * skip it too. The table of contents leads to the same places.
+ */
+const quietAnchors: Plugin = {
+  name: "quiet-anchors",
+  transform(code, id) {
+    if (!id.split("?")[0]!.endsWith(".md")) return;
+    return code.replace(/(class=(\\?["'])header-anchor\2)/g, "$1 tabindex=$2-1$2");
+  },
+};
+
 export default defineConfig({
   resolve: { alias: { "@": fileURLToPath(new URL(".", import.meta.url)) } },
   plugins: [
@@ -24,6 +36,7 @@ export default defineConfig({
     voidPlugin(),
     voidVue(),
     voidMarkdown({ themes: codeThemes }),
+    quietAnchors,
     tailwindcss(),
   ],
 });

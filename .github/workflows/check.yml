@@ -24,3 +24,12 @@ jobs:
       - run: pnpm build
       # Opens every live demo in Chrome and does what its guide says.
       - run: pnpm test:demos
+      # Fails on a slow page, or one that search engines or screen readers would trip on.
+      - run: pnpm test:lighthouse
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: lighthouse
+          path: apps/site/.lighthouse
+          include-hidden-files: true
+          if-no-files-found: ignore

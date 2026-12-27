@@ -13,6 +13,7 @@ pnpm build    # full build in apps/site/dist/client, with search
 pnpm preview  # serve that build as Cloudflare does, on port 8787
 pnpm check    # docs, types and tests. Run pnpm build once first
 pnpm test:demos  # uses every live demo in Chrome. Run pnpm build first
+pnpm test:lighthouse  # speed, search engine and accessibility scores. Run pnpm build first
 ```
 
 ## What is where
@@ -96,6 +97,10 @@ A demo lives with the docs, in `demos/<page>/`:
 At the top of a page, `buildsOn: [getting-started/quick-start]` adds the code of pages that the reader has already followed, and `demo: false` says that a guide has no code to run. The versions of the libraries are in `apps/demos/libraries/<library>/package.json`.
 
 After a build, the log names the code that no demo runs.
+
+## Lighthouse
+
+`pnpm test:lighthouse` scores the home page, each library's page and one of its guides, on a phone and on a computer. SEO, accessibility and best practices must score 100, and performance 90 or more. Pull requests run it too. The 404 page is left out, because it asks search engines to skip it.
 
 ## Deploys
 

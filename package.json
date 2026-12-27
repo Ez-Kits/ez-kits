@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.32.1",
-  "engines": { "node": ">=24.22" },
+  "engines": {
+    "node": ">=24.22"
+  },
   "scripts": {
     "dev": "pnpm --filter @ez-kits/site dev",
     "build": "node apps/demos/scripts/use-packages.ts released && pnpm --filter @ez-kits/site build",
@@ -12,7 +14,8 @@
     "docs:check": "ez-docs check drafts/hot-keys/docs && ez-docs check drafts/scrollbar/docs && ez-docs check drafts/sync/docs",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
-    "test:demos": "pnpm --filter @ez-kits/demos test:demos"
+    "test:demos": "pnpm --filter @ez-kits/demos test:demos",
+    "test:lighthouse": "pnpm --filter @ez-kits/site test:lighthouse"
   },
   "devDependencies": {
     "@ez-kits/docs-kit": "workspace:*",

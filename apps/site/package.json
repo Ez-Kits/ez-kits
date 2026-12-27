@@ -7,7 +7,8 @@
     "demos": "node ../demos/scripts/build.ts",
     "dev": "pnpm sync && pnpm demos && vite",
     "build": "pnpm sync && pnpm demos && vite build && node scripts/finish-build.ts",
-    "typecheck": "vue-tsc -p ."
+    "typecheck": "vue-tsc -p .",
+    "test:lighthouse": "node scripts/lighthouse.ts"
   },
   "dependencies": {
     "@ez-kits/docs-kit": "workspace:*",
@@ -25,6 +26,8 @@
   "devDependencies": {
     "@tailwindcss/vite": "4.3.5",
     "@types/node": "26.6.12",
+    "chrome-launcher": "1.2.3",
+    "lighthouse": "13.9.1",
     "pagefind": "1.6.0",
     "satori": "0.67.1",
     "sharp": "0.35.5",

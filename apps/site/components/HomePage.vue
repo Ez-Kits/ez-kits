@@ -27,7 +27,7 @@ onMounted(() => {
     <h1 :key="strikes" aria-label="Ez Kits" class="word display" :class="{ again: strikes }">
       <span aria-hidden="true" class="word-ez">Ez</span>
       <button type="button" class="word-bolt" aria-label="Strike the bolt again" @click="strikes++">
-        <img src="/bolt.svg" alt="">
+        <img src="/bolt.svg" alt="" width="270" height="452">
       </button>
       <span aria-hidden="true" class="word-kits">Kits</span>
     </h1>

@@ -18,3 +18,4 @@ apps/site/public/*/
 apps/site/public/llms.txt
 apps/site/generated
 apps/demos/libraries/*/generated
+.lighthouse

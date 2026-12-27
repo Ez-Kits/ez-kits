@@ -56,14 +56,14 @@ onBeforeUnmount(() => clearTimeout(timer));
     <div class="device laptop">
       <StarMap :stars="laptop" :synced="phone" />
       <div class="device-label">
-        <h3 class="display text-[clamp(20px,2.4vw,32px)]">Laptop</h3>
+        <p class="display text-[clamp(20px,2.4vw,32px)]">Laptop</p>
         <p aria-live="polite">{{ waiting > 0 ? `${waiting} waiting to sync` : "All changes synced" }}</p>
       </div>
     </div>
     <div class="device phone">
       <StarMap :stars="phone" :synced="phone" />
       <div class="device-label">
-        <h3 class="display text-[clamp(18px,1.9vw,25px)]">Phone</h3>
+        <p class="display text-[clamp(18px,1.9vw,25px)]">Phone</p>
         <p aria-live="polite">{{ online ? "Up to date" : "Laptop is offline" }}</p>
       </div>
     </div>

@@ -144,6 +144,13 @@
 :root[data-theme="dark"] .home-code span[style] {
   color: var(--shiki-dark) !important;
 }
+/* Both code themes draw comments too faint to read. These keep them quiet, at 4.5:1. */
+:root[data-theme="dark"] :is(.void-md pre.shiki.shiki-themes, .home-code) span[style*="--shiki-dark:#5c6773"] {
+  color: #8591a3 !important;
+}
+:root[data-theme="light"] :is(.void-md pre.shiki.shiki-themes, .home-code) span[style*="color:#c2c3c5"] {
+  color: #68707d !important;
+}
 .void-md div[class*="language-"] .lang {
   display: none;
 }
