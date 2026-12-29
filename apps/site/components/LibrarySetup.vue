@@ -1,13 +1,16 @@
 <script setup lang="ts">
+import type { Framework } from "@ez-kits/docs-kit/schema";
 import { computed, ref, watch } from "vue";
 import setups from "@/generated/setups.json";
 import CopyButton from "./CopyButton.vue";
+import { useDocs } from "./framework";
 
 interface File { name: string; code: string; html: string }
-const props = defineProps<{ slug: string; framework: string; base: string }>();
-const setup = computed(() => (setups as Record<string, Record<string, { page: string; files: File[] }>>)[props.slug]?.[props.framework]);
+const props = defineProps<{ slug: string; frameworks: Framework[] }>();
+const { framework, base } = useDocs(props);
+const setup = computed(() => (setups as Record<string, Record<string, { page: string; files: File[] }>>)[props.slug]?.[framework.value]);
 const at = ref(0);
-watch(() => props.framework, () => (at.value = 0));
+watch(framework, () => (at.value = 0));
 const file = computed(() => setup.value!.files[at.value]!);
 </script>
 

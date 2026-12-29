@@ -1,11 +1,14 @@
 <script setup lang="ts">
+import type { Framework } from "@ez-kits/docs-kit/schema";
 import { HotKeyScopeActivator, type HotKeysManagerInstance, registerGlobalHotKeysFromRecord, registerHotKeysFromRecord } from "@ez-kits/hot-keys-core";
 import { computed, onBeforeUnmount, ref } from "vue";
 import FeatureText from "./FeatureText.vue";
+import { useDocs } from "./framework";
 import { send, tap, useKeys } from "./keys";
 import StarMap from "./StarMap.vue";
 
-defineProps<{ base: string }>();
+const props = defineProps<{ slug: string; frameworks: Framework[] }>();
+const { base } = useDocs(props);
 
 // Any keys: the reader's own choice is added to the library, then runs.
 const examples = [

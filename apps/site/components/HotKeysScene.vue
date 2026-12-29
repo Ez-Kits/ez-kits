@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { type Framework, frameworkNames } from "@ez-kits/docs-kit/schema";
+import { frameworkNames } from "@ez-kits/docs-kit/schema";
 import { ref } from "vue";
 import snippets from "@/generated/snippets.json";
 import CopyButton from "./CopyButton.vue";
+import { useFramework } from "./framework";
 import KeySequence from "./KeySequence.vue";
 import LibraryIntro from "./LibraryIntro.vue";
 
 /** Leaves out the name and the text, for a page that has its own. */
 defineProps<{ bare?: boolean }>();
-const framework = defineModel<Framework>("framework", { required: true });
+const framework = useFramework(["react", "vue", "solid"]);
 const open = ref(false);
 const pages = [
   { title: "Key sequences", path: "guides/sequences" },

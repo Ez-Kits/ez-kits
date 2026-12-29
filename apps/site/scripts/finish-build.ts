@@ -36,9 +36,9 @@ await writeFile(
 /assets/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
-# The sky keeps its name when it changes, so it is kept for a day.
-${["/galaxy.webp", "/galaxy-light.webp", "/stars.svg"]
-  .map((path) => `${path}\n  ! Cache-Control\n  Cache-Control: public, max-age=86400, stale-while-revalidate=604800\n`)
+# The sky is kept as long. Give a picture a new name when you change it.
+${["/galaxy.avif", "/galaxy-light.avif", "/stars.svg"]
+  .map((path) => `${path}\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n`)
   .join("")}`,
 );
 
@@ -70,20 +70,27 @@ await writeFile(
 );
 
 // The browser finds fonts late, in the stylesheet, so name the ones that every
-// page needs at the top.
+// page shows first at the top. The rest can wait: on a phone, each font here
+// holds back the first paint. Code can, since its stand-in is as wide.
 const fonts = files.filter((file) =>
-  /^assets\/(archivo-latin-wdth-(normal|italic)|jetbrains-mono-latin-wght-normal)-.{8}\.woff2$/.test(
-    file,
-  ),
+  /^assets\/archivo-(display|latin-wght-normal)-.{8}\.woff2$/.test(file),
 );
-if (fonts.length !== 3) throw new Error(`Expected 3 fonts to preload, found ${fonts}`);
+if (fonts.length !== 2) throw new Error(`Expected 2 fonts to preload, found ${fonts}`);
 const preloads = fonts
   .map((file) => `<link rel="preload" href="/${file}" as="font" type="font/woff2" crossorigin>`)
   .join("");
 await Promise.all(
   html.map(async (file) => {
     const text = await readFile(join(out, file), "utf8");
-    await writeFile(join(out, file), text.replace("<title>", `${preloads}<title>`));
+    await writeFile(
+      join(out, file),
+      text
+        .replace("<title>", `${preloads}<title>`)
+        // The page is complete without its scripts, so what it shows goes first.
+        .replace(/<link rel="modulepreload"|<script type="module" src="\/assets\//g, (tag) =>
+          tag.replace(/^<\w+/, '$& fetchpriority="low"'),
+        ),
+    );
   }),
 );
 

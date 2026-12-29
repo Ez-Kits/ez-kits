@@ -90,7 +90,7 @@ function sitePage(docs: Docs, page: DocsPage, slug: string, framework: Framework
 /** The library's home page. The component reads the rest from homes.json. */
 function homePage(slug: string, title: string, description: string) {
   return `<script>
-import LibraryHome from "../components/LibraryHome.vue" with { island: "load" };
+import LibraryHome from "../components/LibraryHome.vue" with { island: "idle" };
 </script>
 
 ---

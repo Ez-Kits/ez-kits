@@ -1,6 +1,4 @@
-@import "@fontsource-variable/archivo/wdth.css";
-@import "@fontsource-variable/archivo/wdth-italic.css";
-@import "@fontsource-variable/jetbrains-mono/wght.css";
+@import "../../site/styles/fonts.css";
 @import "../../site/styles/tokens.css";
 
 /* The site's own look, in a layer so that the guide's CSS always wins. */

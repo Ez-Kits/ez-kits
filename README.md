@@ -78,7 +78,7 @@ Add `frameworks: [vue]` at the top of a page that only some frameworks have.
 
 ## Library home pages
 
-`LibraryHome.vue` builds the page of every library: the name, the install command, the setup code from the installation page (or the quick start), and the `highlights` in `docs.json`. A library can add a large scene (`<Name>Scene.vue`) and a set of live features (`<Name>Features.vue`), listed in `scenes`. Then `highlights` holds what those do not show yet.
+`LibraryHome.vue` builds the page of every library: the name, the install command, the setup code from the installation page (or the quick start), and the `highlights` in `docs.json`. A library can add a large scene (`<Name>Scene.vue`) and a set of live features (`<Name>Features.vue`), listed in `scenes`. Then `highlights` holds what those do not show yet. List them with `whenSeen`: the browser gets their code when the reader comes near, so a phone shows the top of the page sooner. They read the framework with `useDocs`, not from a prop.
 
 ## Live demos
 

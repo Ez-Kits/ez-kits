@@ -1,15 +1,10 @@
 <script setup lang="ts">
 import { type Framework, frameworkNames } from "@ez-kits/docs-kit/schema";
-import { type Component, computed, onMounted, ref, watch } from "vue";
+import { type Component, computed } from "vue";
 import CopyButton from "@/components/CopyButton.vue";
-import HotKeysFeatures from "@/components/HotKeysFeatures.vue";
-import HotKeysScene from "@/components/HotKeysScene.vue";
-import LibrarySetup from "@/components/LibrarySetup.vue";
-import ScrollbarFeatures from "@/components/ScrollbarFeatures.vue";
-import ScrollbarScene from "@/components/ScrollbarScene.vue";
+import { useDocs } from "@/components/framework";
 import SiteHeader from "@/components/SiteHeader.vue";
-import SyncFeatures from "@/components/SyncFeatures.vue";
-import SyncScene from "@/components/SyncScene.vue";
+import { whenSeen } from "@/components/when-seen";
 import homes from "@/generated/homes.json";
 import { ownName } from "@/site";
 
@@ -18,23 +13,16 @@ const library = homes.find(({ slug }) => slug === props.slug)!;
 const frameworks = library.frameworks as Framework[];
 /** A library without a demo here still gets the rest of the page. */
 const scenes: Record<string, { is: Component; features: Component; class: string }> = {
-  "hot-keys": { is: HotKeysScene, features: HotKeysFeatures, class: "" },
-  scrollbar: { is: ScrollbarScene, features: ScrollbarFeatures, class: "grid items-center gap-x-[clamp(32px,6vw,88px)] gap-y-10 md:grid-cols-[1fr_2.4fr]" },
-  sync: { is: SyncScene, features: SyncFeatures, class: "" },
+  "hot-keys": { is: whenSeen(() => import("./HotKeysScene.vue")), features: whenSeen(() => import("./HotKeysFeatures.vue")), class: "" },
+  scrollbar: { is: whenSeen(() => import("./ScrollbarScene.vue")), features: whenSeen(() => import("./ScrollbarFeatures.vue")), class: "grid items-center gap-x-[clamp(32px,6vw,88px)] gap-y-10 md:grid-cols-[1fr_2.4fr]" },
+  sync: { is: whenSeen(() => import("./SyncScene.vue")), features: whenSeen(() => import("./SyncFeatures.vue")), class: "" },
 };
 const scene = scenes[library.slug];
+const LibrarySetup = whenSeen(() => import("./LibrarySetup.vue"));
 
-const framework = ref(frameworks[0]!);
-const base = computed(() => `/${library.slug}/${framework.value}`);
+const about = { slug: library.slug, frameworks };
+const { framework, base } = useDocs(about);
 const install = computed(() => `npm i ${library.package.replace("{framework}", framework.value)}`);
-
-onMounted(() => {
-  // A library for one framework says nothing about the reader's own.
-  if (frameworks.length === 1) return;
-  const saved = localStorage.getItem("ez-framework") as Framework;
-  if (frameworks.includes(saved)) framework.value = saved;
-  watch(framework, (value) => localStorage.setItem("ez-framework", value));
-});
 </script>
 
 <template>
@@ -66,10 +54,10 @@ onMounted(() => {
         </div>
       </div>
       <section v-if="scene" aria-label="Demo" :class="scene.class">
-        <component :is="scene.is" v-model:framework="framework" bare />
+        <component :is="scene.is" bare />
       </section>
-      <component :is="scene.features" v-if="scene" :base="base" />
-      <LibrarySetup :slug="library.slug" :framework="framework" :base="base" />
+      <component :is="scene.features" v-if="scene" v-bind="about" />
+      <LibrarySetup v-bind="about" />
       <section class="feature">
         <h2 class="title text-[clamp(34px,4.4vw,60px)] leading-[1.02]">{{ scene ? "And there is more" : "What it does" }}</h2>
         <ul class="mt-8 grid gap-x-[clamp(32px,6vw,88px)] md:grid-cols-2">
