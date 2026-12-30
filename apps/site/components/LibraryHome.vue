@@ -13,12 +13,12 @@ const library = homes.find(({ slug }) => slug === props.slug)!;
 const frameworks = library.frameworks as Framework[];
 /** A library without a demo here still gets the rest of the page. */
 const scenes: Record<string, { is: Component; features: Component; class: string }> = {
-  "hot-keys": { is: whenSeen(() => import("./HotKeysScene.vue")), features: whenSeen(() => import("./HotKeysFeatures.vue")), class: "" },
-  scrollbar: { is: whenSeen(() => import("./ScrollbarScene.vue")), features: whenSeen(() => import("./ScrollbarFeatures.vue")), class: "grid items-center gap-x-[clamp(32px,6vw,88px)] gap-y-10 md:grid-cols-[1fr_2.4fr]" },
-  sync: { is: whenSeen(() => import("./SyncScene.vue")), features: whenSeen(() => import("./SyncFeatures.vue")), class: "" },
+  "hot-keys": { is: whenSeen("demo", () => import("./HotKeysScene.vue")), features: whenSeen("features", () => import("./HotKeysFeatures.vue")), class: "" },
+  scrollbar: { is: whenSeen("demo", () => import("./ScrollbarScene.vue")), features: whenSeen("features", () => import("./ScrollbarFeatures.vue")), class: "grid items-center gap-x-[clamp(32px,6vw,88px)] gap-y-10 md:grid-cols-[1fr_2.4fr]" },
+  sync: { is: whenSeen("demo", () => import("./SyncScene.vue")), features: whenSeen("features", () => import("./SyncFeatures.vue")), class: "" },
 };
 const scene = scenes[library.slug];
-const LibrarySetup = whenSeen(() => import("./LibrarySetup.vue"));
+const LibrarySetup = whenSeen("setup", () => import("./LibrarySetup.vue"));
 
 const about = { slug: library.slug, frameworks };
 const { framework, base } = useDocs(about);
@@ -53,11 +53,11 @@ const install = computed(() => `npm i ${library.package.replace("{framework}", f
           </div>
         </div>
       </div>
-      <section v-if="scene" aria-label="Demo" :class="scene.class">
+      <section v-if="scene" id="demo" aria-label="Demo" :class="scene.class">
         <component :is="scene.is" bare />
       </section>
-      <component :is="scene.features" v-if="scene" v-bind="about" />
-      <LibrarySetup v-bind="about" />
+      <div v-if="scene" id="features"><component :is="scene.features" v-bind="about" /></div>
+      <div id="setup"><LibrarySetup v-bind="about" /></div>
       <section class="feature">
         <h2 class="title text-[clamp(34px,4.4vw,60px)] leading-[1.02]">{{ scene ? "And there is more" : "What it does" }}</h2>
         <ul class="mt-8 grid gap-x-[clamp(32px,6vw,88px)] md:grid-cols-2">
