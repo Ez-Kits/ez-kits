@@ -20,7 +20,7 @@
   --lit-2: #a9bfe6;
   --lit-3: #7f96c8;
   --halo: rgb(255 196 0 / 0.55);
-  --galaxy: url("/galaxy.webp");
+  --galaxy: url("/galaxy.avif");
   --galaxy-blend: screen;
   --star-filter: none;
   --metal: linear-gradient(155deg, #fff, #dbe6fb 35%, #a9bfe6 72%, #869cce);
@@ -52,7 +52,7 @@
   --lit-2: #101a30;
   --lit-3: #2b2560;
   --halo: rgb(255 180 0 / 0.5);
-  --galaxy: url("/galaxy-light.webp");
+  --galaxy: url("/galaxy-light.avif");
   --galaxy-blend: multiply;
   --star-filter: invert(1) brightness(0.55);
   --metal: linear-gradient(155deg, #2c5580, #173a60 35%, #101a30 80%);

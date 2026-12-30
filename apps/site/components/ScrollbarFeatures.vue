@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import type { Framework } from "@ez-kits/docs-kit/schema";
 import { HorizontalScrollBar, VerticalScrollBar } from "@ez-kits/scrollbar-vue";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import FeatureText from "./FeatureText.vue";
+import { useDocs } from "./framework";
 
-defineProps<{ base: string }>();
+const props = defineProps<{ slug: string; frameworks: Framework[] }>();
+const { base } = useDocs(props);
 const sky = ref<HTMLElement>();
 const strip = ref<HTMLElement>();
 const page = ref<HTMLElement>();

@@ -1,7 +1,5 @@
 @import "tailwindcss";
-@import "@fontsource-variable/archivo/wdth.css";
-@import "@fontsource-variable/archivo/wdth-italic.css";
-@import "@fontsource-variable/jetbrains-mono/wght.css";
+@import "./fonts.css";
 @import "@void/md/theme-content.css";
 @import "./tokens.css";
 @import "./home.css";

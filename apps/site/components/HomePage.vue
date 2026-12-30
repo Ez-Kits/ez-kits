@@ -1,21 +1,17 @@
 <script setup lang="ts">
 import { type Framework, frameworkNames } from "@ez-kits/docs-kit/schema";
-import { onMounted, ref, watch } from "vue";
+import { ref } from "vue";
 import CopyButton from "@/components/CopyButton.vue";
-import HotKeysScene from "@/components/HotKeysScene.vue";
-import ScrollbarScene from "@/components/ScrollbarScene.vue";
+import { useFramework } from "@/components/framework";
 import SiteHeader from "@/components/SiteHeader.vue";
-import SyncScene from "@/components/SyncScene.vue";
+import { whenSeen } from "@/components/when-seen";
 import homes from "@/generated/homes.json";
 
-const framework = ref<Framework>("react");
+const HotKeysScene = whenSeen(() => import("./HotKeysScene.vue"));
+const ScrollbarScene = whenSeen(() => import("./ScrollbarScene.vue"));
+const SyncScene = whenSeen(() => import("./SyncScene.vue"));
+const framework = useFramework(["react", "vue", "solid"]);
 const strikes = ref(0);
-
-onMounted(() => {
-  const saved = localStorage.getItem("ez-framework");
-  if (saved === "vue" || saved === "solid") framework.value = saved;
-  watch(framework, (value) => localStorage.setItem("ez-framework", value));
-});
 </script>
 
 <template>
@@ -45,7 +41,7 @@ onMounted(() => {
     </div>
     <main class="relative mx-auto max-w-320 px-[clamp(18px,3vw,28px)]">
       <section id="hot-keys" class="pt-[clamp(24px,4vw,56px)]">
-        <HotKeysScene v-model:framework="framework" />
+        <HotKeysScene />
       </section>
       <section id="scrollbar" class="relative grid items-center gap-x-[clamp(32px,6vw,88px)] gap-y-10 pt-[clamp(110px,14vw,200px)] md:grid-cols-[1fr_1.25fr]">
         <div aria-hidden="true" class="sky stage flip"><div class="stars" /></div>

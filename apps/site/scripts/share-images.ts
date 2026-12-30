@@ -136,7 +136,7 @@ export async function drawShareImages(cards: Card[], out: string) {
     .resize({ ...size, fit: "cover" })
     .png()
     .toBuffer();
-  const galaxy = await sharp(join(site, "public/galaxy.webp"))
+  const galaxy = await sharp(join(site, "public/galaxy.avif"))
     .resize({ width: 1500 })
     .extract({ left: 150, top: 60, ...size })
     .linear(0.95, 0)

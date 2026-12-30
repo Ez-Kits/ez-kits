@@ -7,7 +7,7 @@ import { siteDescription } from "./site.ts";
 const beforePaint = `if(/Mac|iPhone|iPad/.test(navigator.platform))document.documentElement.dataset.mac="";try{const t=localStorage.getItem("ez-theme");if(t)document.documentElement.dataset.theme=t}catch{}`
   // The sky is the largest thing on the first screen, and its picture is named
   // only in the stylesheet. Asking for it here shows it sooner.
-  + `;{const l=document.createElement("link");l.rel="preload";l.as="image";l.fetchPriority="high";l.href=document.documentElement.dataset.theme==="light"?"/galaxy-light.webp":"/galaxy.webp";document.head.append(l)}`;
+  + `;{const l=document.createElement("link");l.rel="preload";l.as="image";l.fetchPriority="high";l.href=document.documentElement.dataset.theme==="light"?"/galaxy-light.avif":"/galaxy.avif";document.head.append(l)}`;
 
 export default defineConfig({
   output: "static",

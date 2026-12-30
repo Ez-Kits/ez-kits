@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import type { Framework } from "@ez-kits/docs-kit/schema";
 import { computed, ref, shallowRef } from "vue";
 import CopyButton from "./CopyButton.vue";
 import FeatureText from "./FeatureText.vue";
+import { useDocs } from "./framework";
 
-const props = defineProps<{ base: string }>();
+const props = defineProps<{ slug: string; frameworks: Framework[] }>();
+const { base } = useDocs(props);
 
 const demos = [
   { page: "guides/syncing", title: "Lose the connection", text: "Write while sync is stopped, start it, and watch the queue empty." },
@@ -55,7 +58,7 @@ const troubles = [
   ["Two people edit the same record", "Your rule decides: the last one, the server, or a merge of both.", "guides/conflict-resolution"],
   ["Someone else signs in", "Each user gets a database of their own, so nothing mixes.", "guides/react#one-client-per-user"],
 ] as const;
-const link = (path: string) => `${props.base}/${path}`;
+const link = (path: string) => `${base.value}/${path}`;
 </script>
 
 <template>
