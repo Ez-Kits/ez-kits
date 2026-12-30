@@ -158,10 +158,14 @@ function pressD() {
     <div class="pane relative flex min-h-[clamp(380px,38vw,480px)] flex-col justify-between overflow-hidden p-[clamp(20px,2.6vw,36px)]" :class="{ struck: strikes }">
       <img :key="strikes" src="/bolt.svg" alt="" width="230" height="424" class="bolt-mark" :class="{ lit: strikes }">
       <p class="relative text-[19px] font-[550]" role="status">{{ strikes ? `Ran ${strikes === 1 ? "once" : `${strikes} times`}` : "Press the keys, on your keyboard or here" }}</p>
-      <button type="button" class="caps relative" :aria-label="`Press ${steps.map((step) => step.map(nameOf).join(' and ')).join(', then ')}`" @click="tap(chosen)">
+      <button type="button" class="caps relative" @click="tap(chosen)">
+        <span class="sr-only">Press</span>
         <template v-for="(step, index) in steps" :key="index">
           <span v-if="index > 0" class="self-center text-[17px] text-soft">then</span>
-          <span v-for="key in step" :key="key" class="cap mid" :class="{ charged: strikes }"><span class="display">{{ nameOf(key) }}</span></span>
+          <template v-for="(key, part) in step" :key="key">
+            <span v-if="part > 0" class="sr-only">and</span>
+            <span class="cap mid" :class="{ charged: strikes }"><span class="display">{{ nameOf(key) }}</span></span>
+          </template>
         </template>
       </button>
     </div>

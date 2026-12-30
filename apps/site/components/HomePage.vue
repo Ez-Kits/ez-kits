@@ -7,9 +7,9 @@ import SiteHeader from "@/components/SiteHeader.vue";
 import { whenSeen } from "@/components/when-seen";
 import homes from "@/generated/homes.json";
 
-const HotKeysScene = whenSeen(() => import("./HotKeysScene.vue"));
-const ScrollbarScene = whenSeen(() => import("./ScrollbarScene.vue"));
-const SyncScene = whenSeen(() => import("./SyncScene.vue"));
+const HotKeysScene = whenSeen("hot-keys", () => import("./HotKeysScene.vue"));
+const ScrollbarScene = whenSeen("scrollbar", () => import("./ScrollbarScene.vue"));
+const SyncScene = whenSeen("sync", () => import("./SyncScene.vue"));
 const framework = useFramework(["react", "vue", "solid"]);
 const strikes = ref(0);
 </script>

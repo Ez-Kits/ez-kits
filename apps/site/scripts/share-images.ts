@@ -132,7 +132,7 @@ export async function drawShareImages(cards: Card[], out: string) {
     font("Text", "archivo-text.ttf"),
     font("Bold", "archivo-bold.ttf"),
   ]);
-  const stars = await sharp(join(site, "public/stars.svg"))
+  const stars = await sharp(join(site, "styles/stars.svg"))
     .resize({ ...size, fit: "cover" })
     .png()
     .toBuffer();

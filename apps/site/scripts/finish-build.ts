@@ -37,7 +37,7 @@ await writeFile(
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 # The sky is kept as long. Give a picture a new name when you change it.
-${["/galaxy.avif", "/galaxy-light.avif", "/stars.svg"]
+${["/galaxy.avif", "/galaxy-light.avif"]
   .map((path) => `${path}\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n`)
   .join("")}`,
 );
@@ -79,20 +79,30 @@ if (fonts.length !== 2) throw new Error(`Expected 2 fonts to preload, found ${fo
 const preloads = fonts
   .map((file) => `<link rel="preload" href="/${file}" as="font" type="font/woff2" crossorigin>`)
   .join("");
+
+/**
+ * The page is complete without its components' code, so that waits until all the
+ * page shows has arrived. On a phone it would share the line with the sky.
+ */
+function startLate(text: string) {
+  const start = /<script type="module" src="(\/assets\/islands-client-[^"]+)"><\/script>/;
+  const entry = text.match(start)?.[1];
+  if (!entry) return text;
+  const early = /<link rel="modulepreload" href="([^"]+)">\n?/g;
+  const parts = [...text.matchAll(early)].map((match) => match[1]!);
+  const script = `addEventListener("load",()=>{for(const href of ${JSON.stringify(parts)})document.head.append(Object.assign(document.createElement("link"),{rel:"modulepreload",href}));import("${entry}")})`;
+  return text.replace(early, "").replace(start, () => `<script>${script}</script>`);
+}
 await Promise.all(
   html.map(async (file) => {
     const text = await readFile(join(out, file), "utf8");
-    await writeFile(
-      join(out, file),
-      text
-        .replace("<title>", `${preloads}<title>`)
-        // The page is complete without its scripts, so what it shows goes first.
-        .replace(/<link rel="modulepreload"|<script type="module" src="\/assets\//g, (tag) =>
-          tag.replace(/^<\w+/, '$& fetchpriority="low"'),
-        ),
-    );
+    await writeFile(join(out, file), startLate(text.replace("<title>", `${preloads}<title>`)));
   }),
 );
+
+const waiting = await readFile(join(out, "index.html"), "utf8");
+if (!waiting.includes('addEventListener("load"') || waiting.includes('rel="modulepreload" href'))
+  throw new Error("The home page does not hold its components' code back. Did Void change its tags?");
 
 const { index } = await createIndex();
 if (!index) throw new Error("Could not start the search index.");
