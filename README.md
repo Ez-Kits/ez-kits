@@ -94,6 +94,8 @@ A library that runs on several platforms, with different code for each, lists th
 
 Each docs page then has a switcher above the sidebar, which shows the groups of one platform. The addresses do not change, and search looks at the same platform. The switcher goes to the page with the same last part in its address, such as `ios/accounts` for `guides/accounts`, or else to the first page of the platform's own groups. Two platforms can share a page: name both in one group, or list the page in a group of each.
 
+The reader has chosen a platform, so the sidebar need not name it again. Add `sidebarTitle: Accounts` at the top of a page titled "Accounts on iOS". The sidebar and the previous and next links show it. The page itself, search and search engines keep the full title.
+
 ## Library home pages
 
 `LibraryHome.vue` builds the page of every library: the name, the install command, the setup code from the installation page (or the quick start), and the `highlights` in `docs.json`. A library can add a large scene (`<Name>Scene.vue`) and a set of live features (`<Name>Features.vue`), listed in `scenes`. Then `highlights` holds what those do not show yet. List them with `whenSeen`: the browser gets their code when the reader comes near, so a phone shows the top of the page sooner. They read the framework with `useDocs`, not from a prop.

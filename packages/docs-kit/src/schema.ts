@@ -79,6 +79,8 @@ export const platformsOf = (
 /** The block at the top of every page. */
 export const frontmatterSchema = z.strictObject({
   title: z.string().min(1).max(60),
+  /** A shorter title for the sidebar, such as "Accounts" for "Accounts on iOS". */
+  sidebarTitle: z.string().min(1).max(60).optional(),
   description: z.string().min(1).max(200),
   /** Leave out when the page covers every framework of the library. */
   frameworks: z.array(framework).min(1).optional(),

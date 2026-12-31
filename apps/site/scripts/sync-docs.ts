@@ -197,7 +197,7 @@ for (const library of libraries) {
         platforms: platformsOf(group, config.platforms),
         pages: group.pages.filter(has).map((path) => ({
           path,
-          title: pages.get(path)!.frontmatter.title,
+          title: pages.get(path)!.frontmatter.sidebarTitle ?? pages.get(path)!.frontmatter.title,
         })),
       }))
       .filter((group) => group.pages.length > 0);
