@@ -37,6 +37,18 @@ The docs of a library live in its repository, in `docs/`, next to the code they 
 
 Each library needs the secret `EZ_KITS_DEPLOY_HOOK`: the address of a deploy hook for `main`, from the Worker's settings in Cloudflare (Builds, Deploy Hooks).
 
+### Preview the docs of a pull request
+
+Cloudflare builds this site with the docs of each pull request in a library, and posts a preview link there. Every push that changes `docs/` updates it. The live demos run the released packages, so a page that needs unreleased code gets no preview; `check-library-docs.yml` still checks it.
+
+The library has its own Worker for this, `ez-kits-sync` for Sync, so nothing reaches ez-kits.org. To set up another library, let Cloudflare's GitHub app read its repository, and connect a new Worker to it with these build settings:
+
+- Build command: `git clone --quiet --depth 1 https://github.com/Ez-Kits/ez-kits .ez-kits && cd .ez-kits && pnpm install --frozen-lockfile && EZ_DOCS="<library>=$OLDPWD/docs" pnpm build`
+- Deploy command: `.ez-kits/node_modules/.bin/wrangler deploy --config .ez-kits/wrangler.jsonc --name ez-kits-<library>`
+- Preview deploy command: `.ez-kits/node_modules/.bin/wrangler preview --config .ez-kits/wrangler.jsonc --worker-name ez-kits-<library>`
+- Watch paths: `docs/*`
+- Build variables: `SKIP_DEPENDENCY_INSTALL=true`, and `NODE_VERSION` as in `.node-version`
+
 To see docs that you are writing in a checkout of the library next to this one:
 
 ```bash
