@@ -213,3 +213,21 @@ test("code is grouped by heading and framework", async () => {
     [["start", [undefined, "0"]], ["step-1-dont", ["A.tsx", "r"]]],
   );
 });
+
+test("sidebar groups belong to platforms that exist, and list a page once for each", async () => {
+  const files = { "guides/a.md": `${head}Hi\n`, "guides/b.md": `${head}Hi\n` };
+  const platforms = [{ id: "web", name: "Web" }, { id: "ios", name: "iOS" }];
+  const shared = { title: "Start", pages: ["guides/a"] };
+  const web = { title: "Guides", platforms: ["web"], pages: ["guides/b"] };
+  const ios = { title: "Guides", platforms: ["ios"], pages: ["guides/b"] };
+  assert.deepEqual(await messages(files, { platforms, sidebar: [shared, web, ios] }), []);
+  assert.deepEqual(await messages(files, { platforms, sidebar: [shared, web, { ...ios, pages: ["guides/a"] }] }), [
+    "docs.json:1 The sidebar lists guides/a more than once for ios.",
+  ]);
+  assert.deepEqual(await messages(files, { platforms, sidebar: [shared, web] }), [
+    "docs.json:1 No sidebar group is for the platform ios.",
+  ]);
+  assert.deepEqual(await messages(files, { sidebar: [shared, web] }), [
+    'docs.json:1 The sidebar group "Guides" names the platform web, which docs.json does not list.',
+  ]);
+});

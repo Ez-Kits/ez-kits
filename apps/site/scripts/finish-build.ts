@@ -96,6 +96,8 @@ function startLate(text: string) {
 await Promise.all(
   html.map(async (file) => {
     const text = await readFile(join(out, file), "utf8");
+    // Void goes on when a page's code throws, and leaves the page empty.
+    if (!text.includes("<h1")) throw new Error(`${file} has no title. Its code may have failed: open it with pnpm dev.`);
     await writeFile(join(out, file), startLate(text.replace("<title>", `${preloads}<title>`)));
   }),
 );

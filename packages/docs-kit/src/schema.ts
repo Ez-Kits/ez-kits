@@ -47,10 +47,20 @@ export const docsConfigSchema = z.strictObject({
   package: z.string().min(1),
   repository: z.url(),
   frameworks: z.array(framework).min(1),
+  /**
+   * For a library whose docs differ by platform, such as web and iOS. Each docs
+   * page gets a switcher, and the sidebar shows the groups of one platform.
+   */
+  platforms: z
+    .array(z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), name: z.string().min(1).max(20) }))
+    .min(2)
+    .optional(),
   sidebar: z
     .array(
       z.strictObject({
         title: z.string().min(1),
+        /** Ids from `platforms`. Leave out for a group that every platform has. */
+        platforms: z.array(z.string()).min(1).optional(),
         pages: z.array(pagePath).min(1),
       }),
     )
@@ -60,9 +70,17 @@ export const docsConfigSchema = z.strictObject({
 });
 export type DocsConfig = z.infer<typeof docsConfigSchema>;
 
+/** The platforms that see a sidebar group. Empty for a library without platforms. */
+export const platformsOf = (
+  group: { platforms?: string[] },
+  platforms: { id: string }[] = [],
+) => group.platforms ?? platforms.map(({ id }) => id);
+
 /** The block at the top of every page. */
 export const frontmatterSchema = z.strictObject({
   title: z.string().min(1).max(60),
+  /** A shorter title for the sidebar, such as "Accounts" for "Accounts on iOS". */
+  sidebarTitle: z.string().min(1).max(60).optional(),
   description: z.string().min(1).max(200),
   /** Leave out when the page covers every framework of the library. */
   frameworks: z.array(framework).min(1).optional(),

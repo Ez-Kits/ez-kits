@@ -210,6 +210,15 @@ html:not([data-mac]) .keys-mac {
   border-bottom: 1px solid var(--line);
   background: var(--ground);
 }
+.platforms > summary {
+  list-style: none;
+}
+.platforms > summary::-webkit-details-marker {
+  display: none;
+}
+.platforms[open] > summary svg {
+  rotate: 180deg;
+}
 .toc.open a {
   padding-block: 10px;
   font-size: 17px;

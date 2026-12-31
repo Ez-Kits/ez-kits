@@ -8,7 +8,7 @@ import {
   parseBody,
   resolvePageLink,
 } from "./render.ts";
-import { frameworkNames, frameworks } from "./schema.ts";
+import { frameworkNames, frameworks, platformsOf } from "./schema.ts";
 
 /** Reports every problem that would break or weaken the published docs. */
 export async function checkDocs(dir: string): Promise<Problem[]> {
@@ -49,13 +49,37 @@ function checkSidebar({ config, pages }: Docs, problems: Problem[]) {
         line: 1,
         message: `The sidebar lists ${path}, but ${path}.md does not exist.`,
       });
-    if (listed.indexOf(path) !== listed.lastIndexOf(path))
+  }
+  // Two platforms can share a page, each in a group of its own.
+  const known = config.platforms?.map(({ id }) => id) ?? [];
+  for (const platform of config.platforms ? known : [undefined]) {
+    const theirs = config.sidebar
+      .filter((group) => !platform || platformsOf(group, config.platforms).includes(platform))
+      .flatMap((group) => group.pages);
+    for (const path of new Set(theirs))
+      if (theirs.indexOf(path) !== theirs.lastIndexOf(path))
+        problems.push({
+          file,
+          line: 1,
+          message: `The sidebar lists ${path} more than once${platform ? ` for ${platform}` : ""}.`,
+        });
+    if (platform && !config.sidebar.some((group) => group.platforms?.includes(platform)))
       problems.push({
         file,
         line: 1,
-        message: `The sidebar lists ${path} more than once.`,
+        message: `No sidebar group is for the platform ${platform}.`,
       });
+    if (known.indexOf(platform!) !== known.lastIndexOf(platform!))
+      problems.push({ file, line: 1, message: `The platform ${platform} is listed more than once.` });
   }
+  for (const group of config.sidebar)
+    for (const platform of group.platforms ?? [])
+      if (!known.includes(platform))
+        problems.push({
+          file,
+          line: 1,
+          message: `The sidebar group "${group.title}" names the platform ${platform}, which docs.json does not list.`,
+        });
   for (const page of pages.values()) {
     if (!listed.includes(page.path))
       problems.push({
