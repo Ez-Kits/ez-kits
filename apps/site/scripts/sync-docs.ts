@@ -16,6 +16,7 @@ import {
   hasDemo,
   loadDocs,
   pageSections,
+  platformsOf,
   renderPage,
 } from "@ez-kits/docs-kit";
 import { type Library, libraries } from "../libraries.ts";
@@ -193,6 +194,7 @@ for (const library of libraries) {
     sidebars[framework] = config.sidebar
       .map((group) => ({
         title: group.title,
+        platforms: platformsOf(group, config.platforms),
         pages: group.pages.filter(has).map((path) => ({
           path,
           title: pages.get(path)!.frontmatter.title,
@@ -200,7 +202,8 @@ for (const library of libraries) {
       }))
       .filter((group) => group.pages.length > 0);
 
-    for (const path of config.sidebar.flatMap((group) => group.pages)) {
+    // A page that two platforms share is in the sidebar twice.
+    for (const path of new Set(config.sidebar.flatMap((group) => group.pages))) {
       if (!has(path)) continue;
       const page = pages.get(path)!;
       const { title, description } = page.frontmatter;
@@ -237,6 +240,7 @@ for (const library of libraries) {
     status: config.status,
     repository: config.repository,
     frameworks: config.frameworks,
+    platforms: config.platforms ?? [],
     sidebars,
   };
 }

@@ -18,6 +18,15 @@ const set = (key, value) => {
 const framework = document.querySelector("[data-framework]")?.dataset.framework;
 if (framework) set("ez-framework", framework);
 
+const platformPage = document.querySelector("[data-own-platforms]");
+if (platformPage) {
+  const own = platformPage.dataset.ownPlatforms.split(" ");
+  const everywhere = own.length === platformPage.querySelectorAll("a[data-platform]").length;
+  window.showPlatform(platformPage.dataset.platform);
+  // A page that every platform has says nothing about the reader's own.
+  if (!everywhere) set("ez-platform", platformPage.dataset.platform);
+}
+
 const dialog = document.querySelector(".search-dialog");
 const input = dialog.querySelector("input");
 const results = dialog.querySelector(".search-results");
@@ -41,13 +50,21 @@ function say(text) {
   results.replaceChildren(message);
 }
 
+function searchFilters() {
+  const platform = platformPage?.dataset.platform ?? get("ez-platform");
+  return {
+    framework: framework ?? get("ez-framework") ?? "react",
+    ...(platform && { platform: { any: [platform, "all"] } }),
+  };
+}
+
 async function search() {
   const query = input.value.trim();
   if (!pagefind) return;
   if (!query) return results.replaceChildren();
   const found = await pagefind.debouncedSearch(
     query,
-    { filters: { framework: framework ?? get("ez-framework") ?? "react" } },
+    { filters: searchFilters() },
     120,
   );
   // Null means that a newer search has started.
@@ -109,6 +126,19 @@ document.addEventListener("click", (event) => {
     root.dataset.theme = theme;
     set("ez-theme", theme);
   }
+  const choices = document.querySelector("details.platforms[open]");
+  const chosen = event.target.closest("a[data-platform]");
+  if (chosen && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+    set("ez-platform", chosen.dataset.platform);
+    choices.open = false;
+    // This platform has the page too, so only the menu changes.
+    if (chosen.pathname === location.pathname) {
+      event.preventDefault();
+      window.showPlatform(chosen.dataset.platform);
+      choices.querySelector("summary").focus();
+      return;
+    }
+  } else if (choices && !choices.contains(event.target)) choices.open = false;
   const opener = event.target.closest("[data-opens]");
   const panel = document.querySelector(".panel.open");
   if (opener) {
@@ -140,6 +170,12 @@ function closePanel() {
 
 document.addEventListener("keydown", (event) => {
   const panel = document.querySelector(".panel.open");
+  const choices = document.querySelector("details.platforms[open]");
+  if (event.key === "Escape" && choices) {
+    choices.open = false;
+    choices.querySelector("summary").focus();
+    return;
+  }
   if (event.key !== "Escape" || !panel) return;
   closePanel();
   openerOf(panel).focus();
