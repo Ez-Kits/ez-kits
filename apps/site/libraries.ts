@@ -21,6 +21,6 @@ export const libraries: Library[] = [
   },
   {
     slug: "sync",
-    source: { type: "git", repository: "https://github.com/Ez-Kits/sync", branch: "docs/0", path: "docs" },
+    source: { type: "git", repository: "https://github.com/Ez-Kits/sync", branch: "chore/split-docs-by-platform", path: "docs" },
   },
 ];
