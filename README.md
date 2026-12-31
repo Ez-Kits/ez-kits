@@ -30,12 +30,29 @@ pnpm test:lighthouse  # speed, search engine and accessibility scores. Run pnpm 
 
 ## Docs in the library's own repository
 
-The docs of a library live in its repository, in `docs/`, next to the code they describe. Two workflows here do the work, and a library calls them:
+The docs of a library live in its repository, in `docs/`, next to the code they describe. Three workflows here do the work, and a library calls them:
 
 - `check-library-docs.yml` runs on the library's pull requests. It builds this site with the docs of the pull request, and tries the live demos with its packages.
+- `preview-library-docs.yml` runs after that check. It puts the site it built on a preview of this Worker, and posts the link on the pull request. Every push updates the same link.
 - `publish-library-docs.yml` runs after a release. It copies `docs/` to a branch named after the major version, such as `docs/2`, and starts a build of ez-kits.org. Run the library's Docs workflow by hand to publish a change of the docs without a release.
 
 Each library needs the secret `EZ_KITS_DEPLOY_HOOK`: the address of a deploy hook for `main`, from the Worker's settings in Cloudflare (Builds, Deploy Hooks).
+
+For previews, a library also needs the secret `EZ_KITS_CLOUDFLARE_TOKEN`: a Cloudflare API token that may edit the `ez-kits` Worker and nothing else. Its CI calls the preview like this, after the job `docs` that calls the check:
+
+```yaml
+docs-preview:
+  if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.docs.result != 'skipped' }}
+  needs: docs
+  permissions:
+    contents: read
+    pull-requests: write
+  uses: Ez-Kits/ez-kits/.github/workflows/preview-library-docs.yml@main
+  with:
+    library: hot-keys
+  secrets:
+    cloudflare-api-token: ${{ secrets.EZ_KITS_CLOUDFLARE_TOKEN }}
+```
 
 To see docs that you are writing in a checkout of the library next to this one:
 
