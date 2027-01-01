@@ -1,5 +1,6 @@
 import type { Framework } from "@ez-kits/docs-kit/schema";
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref, shallowRef, watch } from "vue";
+import homes from "@/generated/homes.json";
 
 /** What the reader chose, on this page or on an earlier one. Only set in the browser. */
 const chosen = ref<Framework>();
@@ -10,16 +11,17 @@ const chosen = ref<Framework>();
  * whose props change before it starts. So each part reads the choice here once
  * it has started, and none gets it from its parent.
  */
-export function useFramework(frameworks: Framework[]) {
+export function useFramework<Name extends Framework>(frameworks: Name[]) {
   /** Starts as the one in the page's HTML. */
-  const framework = ref(frameworks[0]!);
+  const framework = shallowRef(frameworks[0]!);
+  const isOne = (name: Framework | undefined): name is Name => (frameworks as Framework[]).includes(name!);
   onMounted(() => {
     // A library for one framework says nothing about the reader's own.
     if (frameworks.length === 1) return;
     chosen.value ??= (localStorage.getItem("ez-framework") as Framework | null) ?? undefined;
-    if (chosen.value && frameworks.includes(chosen.value)) framework.value = chosen.value;
+    if (isOne(chosen.value)) framework.value = chosen.value;
     watch(chosen, (value) => {
-      if (value && frameworks.includes(value)) framework.value = value;
+      if (isOne(value)) framework.value = value;
     });
     watch(framework, (value) => {
       chosen.value = value;
@@ -29,8 +31,16 @@ export function useFramework(frameworks: Framework[]) {
   return framework;
 }
 
+const homeOf = (slug: string) => homes.find((home) => home.slug === slug)!;
+
+/** The first page of a library's docs, for its first framework. */
+export function startOf(slug: string) {
+  const { root, frameworks, start } = homeOf(slug);
+  return `${root}/${frameworks[0]}/${start}`;
+}
+
 /** Where the docs of a library are for the reader's framework. */
 export function useDocs({ slug, frameworks }: { slug: string; frameworks: Framework[] }) {
   const framework = useFramework(frameworks);
-  return { framework, base: computed(() => `/${slug}/${framework.value}`) };
+  return { framework, base: computed(() => `${homeOf(slug).root}/${framework.value}`) };
 }

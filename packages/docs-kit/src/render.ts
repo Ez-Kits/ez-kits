@@ -125,11 +125,11 @@ function parseFence(info: string): Fence {
 const splitList = (value: string) =>
   value.split(",").map((item) => item.trim());
 
-export const appliesTo = (line: Line, framework: string) =>
-  (!line.only || line.only.includes(framework)) &&
+export const appliesTo = (line: Line, framework: string | undefined) =>
+  (!line.only || line.only.includes(framework!)) &&
   (line.type !== "fence" ||
     !line.fence.frameworks ||
-    line.fence.frameworks.includes(framework));
+    line.fence.frameworks.includes(framework!));
 
 /** Matches the ids that the site gives to headings. */
 export const slugify = (text: string) =>
@@ -146,7 +146,7 @@ export function headingOf(text: string, seen: Set<string>): string | undefined {
   return id;
 }
 
-export function headingIds(lines: Line[], framework: Framework): string[] {
+export function headingIds(lines: Line[], framework?: Framework): string[] {
   const seen = new Set<string>();
   for (const line of lines)
     if (line.type === "text" && appliesTo(line, framework))
@@ -174,9 +174,10 @@ export function resolvePageLink(from: string, target: string) {
 }
 
 export interface RenderOptions {
-  framework: Framework;
-  /** URL of the docs for this framework, for example /hot-keys/react. */
-  base: string;
+  /** Undefined leaves out what is for some frameworks only. */
+  framework?: Framework;
+  /** The address of another page, for example /hot-keys/react/guides/scopes. */
+  link: (path: string) => string;
   /** "site" is Markdown for the site build, "markdown" is for agents. */
   target: "site" | "markdown";
 }
@@ -193,7 +194,7 @@ export function renderPage(page: DocsPage, options: RenderOptions): string {
         mapLinks(line.text, (target) => {
           const link = resolvePageLink(page.path, target);
           return link
-            ? `${options.base}/${link.path}${extension}${link.hash}`
+            ? `${options.link(link.path)}${extension}${link.hash}`
             : target;
         }),
       );

@@ -13,6 +13,11 @@ const redirects: [string, string][] = JSON.parse(
   await readFile(join(site, "generated/redirects.json"), "utf8"),
 );
 
+/** Pages that name another one as the original, for search engines. */
+const copies: Record<string, string> = JSON.parse(
+  await readFile(join(site, "generated/copies.json"), "utf8"),
+);
+
 // Cloudflare allows 2,000 exact redirects and 100 with a wildcard. It counts
 // every line after the first wildcard as one, so the wildcards go last.
 const exact = redirects.filter(([from]) => !from.includes("*"));
@@ -61,6 +66,7 @@ const urls = html
 await writeFile(
   join(out, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
+    .filter((url) => !copies[url])
     .map((url) => `  <url><loc>${siteUrl}${url}</loc></url>`)
     .join("\n")}\n</urlset>\n`,
 );
@@ -150,7 +156,7 @@ for (const url of urls) {
   const image = one(/property="og:image" content="([^"]+)"/);
   const canonical = one(/rel="canonical" href="([^"]+)"/);
   const data = one(/<script type="application\/ld\+json">(.*?)<\/script>/s);
-  if (canonical !== siteUrl + url) broken.push(`${url}: canonical ${canonical}`);
+  if (canonical !== siteUrl + (copies[url] ?? url)) broken.push(`${url}: canonical ${canonical}`);
   if (!image || !known.has(image.replace(siteUrl, "")))
     broken.push(`${url}: no share image`);
   if (!title || !/name="description" content="[^"]/.test(text))

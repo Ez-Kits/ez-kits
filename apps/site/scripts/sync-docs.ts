@@ -8,16 +8,20 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import {
+  addressOf,
   checkDocs,
   type Docs,
   type DocsPage,
+  findPage,
   type Framework,
   frameworkNames,
   hasDemo,
   loadDocs,
   pageSections,
-  platformsOf,
   renderPage,
+  sidebarOf,
+  type Variant,
+  variantsOf,
 } from "@ez-kits/docs-kit";
 import { type Library, libraries } from "../libraries.ts";
 import { type Card, docsSeo, librarySeo, libraryTitle, siteSeo } from "../seo.ts";
@@ -59,33 +63,42 @@ async function readLibrary(library: Library): Promise<Docs> {
   return docs;
 }
 
-function sitePage(docs: Docs, page: DocsPage, slug: string, framework: Framework) {
+/** Where a page is for the readers of a variant, or for those of the platform that has it. */
+function urlOf(docs: Docs, slug: string, variant: Variant, path: string) {
+  const theirs = findPage(docs, variant, path)!;
+  return `/${slug}/${theirs.path}/${addressOf(path, theirs)}`;
+}
+
+function siteBody(docs: Docs, page: DocsPage, slug: string, { framework }: Variant, link: (path: string) => string) {
+  const body = renderPage(page, { framework, link, target: "site" });
+  // apps/demos builds it from the code on this page, once for each framework.
+  // The frame keeps the guide's CSS and keys apart from the site's own.
+  const shown = framework ?? page.frameworks[0];
+  if (!shown || !hasDemo(docs, page)) return body;
+  return [
+    body,
+    "## Live demo",
+    "",
+    "This runs the code on this page.",
+    "",
+    `<iframe class="live-demo" title="Live demo: ${page.frontmatter.title.replaceAll('"', "&quot;")}" src="/demos/${slug}/${shown}/${page.path}" loading="lazy"></iframe>`,
+    "",
+  ].join("\n");
+}
+
+function sitePage(page: DocsPage, slug: string, variant: Variant, body: string) {
   const { title, description } = page.frontmatter;
-  const base = `/${slug}/${framework}`;
   const frontmatter = {
     title,
     description,
     library: slug,
-    framework,
-    page: page.path,
+    variant: variant.path,
+    page: addressOf(page.path, variant),
   };
   const lines = ["---"];
   for (const [key, value] of Object.entries(frontmatter))
     lines.push(`${key}: ${JSON.stringify(value)}`);
-  lines.push("---", "", renderPage(page, { framework, base, target: "site" }));
-  // apps/demos builds it from the code on this page. The frame keeps the
-  // guide's CSS and keys apart from the site's own.
-  if (hasDemo(docs, page))
-    lines.push(
-      "",
-      "## Live demo",
-      "",
-      "This runs the code on this page.",
-      "",
-      `<iframe class="live-demo" title="Live demo: ${title.replaceAll('"', "&quot;")}" src="/demos${base}/${page.path}" loading="lazy"></iframe>`,
-      "",
-    );
-  return lines.join("\n");
+  return [...lines, "---", "", body].join("\n");
 }
 
 /** The library's home page. The component reads the rest from homes.json. */
@@ -121,16 +134,15 @@ function setupFiles({ pages }: Docs, framework: Framework) {
   }
 }
 
-function agentPage(
-  page: DocsPage,
-  slug: string,
-  framework: Framework,
-  only: boolean,
-) {
+function agentPage(page: DocsPage, variant: Variant, named: boolean, link: (path: string) => string) {
   const { title, description } = page.frontmatter;
-  const base = `/${slug}/${framework}`;
-  const body = renderPage(page, { framework, base, target: "markdown" });
-  return `# ${title}\n\n${description}\n\n${only ? "" : `Framework: ${frameworkNames[framework]}\n\n`}${body}`;
+  const { platform, framework } = variant;
+  const reader = [
+    platform && `Platform: ${platform.name}`,
+    named && `Framework: ${frameworkNames[framework!]}`,
+  ].filter(Boolean);
+  const body = renderPage(page, { framework, link, target: "markdown" });
+  return [`# ${title}`, description, ...reader, body].join("\n\n");
 }
 
 const index = [`# Ez Kits\n\n> ${siteDescription}\n`];
@@ -139,6 +151,8 @@ const homes: object[] = [];
 const highlight = await createHighlighter();
 const setups: Record<string, object> = {};
 const redirects: [string, string][] = [];
+/** Pages that say the same as another one, which is the one for search engines. */
+const copies: Record<string, string> = {};
 const { card, head } = siteSeo();
 const cards: Card[] = [card];
 const heads: Record<string, object> = {
@@ -166,6 +180,10 @@ for (const library of libraries) {
     join(site, "pages", `${slug}.md`),
     homePage(slug, libraryTitle(about), config.description),
   );
+  const variants = variantsOf(config);
+  const first = variants[0]!;
+  // The library's home page is about the first platform.
+  const firstFrameworks = config.platforms?.[0]!.frameworks ?? config.frameworks;
   homes.push({
     slug,
     name: config.name,
@@ -173,75 +191,102 @@ for (const library of libraries) {
     status: config.status,
     package: config.package,
     repository: config.repository,
-    frameworks: config.frameworks,
-    start: config.sidebar[0]!.pages[0],
-    highlights: config.home.highlights,
+    frameworks: firstFrameworks,
+    /** The framework comes after this. */
+    root: `/${slug}${first.platform ? `/${first.platform.id}` : ""}`,
+    start: addressOf(config.sidebar[0]!.pages[0]!, first),
+    highlights: config.home.highlights.map((item) => ({ ...item, page: addressOf(item.page, first) })),
   });
 
   setups[slug] = Object.fromEntries(
-    config.frameworks.map((framework) => [framework, setupFiles(docs, framework)]),
+    firstFrameworks.map((framework) => [framework, setupFiles(docs, framework)]),
   );
 
-  // With one framework there is nothing to choose, so the pages do not name it.
-  const only = config.frameworks.length === 1;
-  const sidebars: Record<string, object[]> = {};
-  for (const framework of config.frameworks) {
-    const has = (path: string) =>
-      pages.get(path)!.frameworks.includes(framework);
-    const base = `/${slug}/${framework}`;
-    index.push(`## ${ownName(config.name)}${only ? "" : ` for ${frameworkNames[framework]}`}\n`);
+  const sections: Record<string, object> = {};
+  const originals = new Map<string, string>();
+  for (const variant of variants) {
+    const { platform, framework } = variant;
+    const siblings = variants.filter((other) => other.platform?.id === platform?.id);
+    // With one framework there is nothing to choose, so the pages do not name it.
+    const named = framework !== undefined && siblings.length > 1;
+    const label = [named && frameworkNames[framework], platform?.name].filter(Boolean).join(" on ");
+    const base = `/${slug}/${variant.path}`;
+    const sidebar = sidebarOf(docs, variant);
+    index.push(`## ${ownName(config.name)}${label && ` for ${label}`}\n`);
 
-    sidebars[framework] = config.sidebar
-      .map((group) => ({
+    sections[variant.path] = {
+      platform: platform?.id,
+      framework,
+      frameworks: siblings.flatMap((other) => other.framework ?? []),
+      sidebar: sidebar.map((group) => ({
         title: group.title,
-        platforms: platformsOf(group, config.platforms),
-        pages: group.pages.filter(has).map((path) => ({
-          path,
+        own: group.platforms !== undefined,
+        pages: group.pages.map((path) => ({
+          path: addressOf(path, variant),
           title: pages.get(path)!.frontmatter.sidebarTitle ?? pages.get(path)!.frontmatter.title,
         })),
-      }))
-      .filter((group) => group.pages.length > 0);
+      })),
+    };
 
-    // A page that two platforms share is in the sidebar twice.
-    for (const path of new Set(config.sidebar.flatMap((group) => group.pages))) {
-      if (!has(path)) continue;
+    const link = (path: string) => urlOf(docs, slug, variant, path);
+    for (const path of sidebar.flatMap((group) => group.pages)) {
       const page = pages.get(path)!;
       const { title, description } = page.frontmatter;
-      await write(
-        join(pagesDir, framework, `${path}.md`),
-        sitePage(docs, page, slug, framework),
-      );
-      await write(
-        join(publicDir, framework, `${path}.md`),
-        agentPage(page, slug, framework, only),
-      );
-      const seo = docsSeo(about, only ? undefined : frameworkNames[framework], {
-        path: `${base}/${path}`,
-        title,
-        description,
-      });
-      cards.push(seo.card);
-      heads[`${base}/${path}`] = seo.head;
-      index.push(`- [${title}](${siteUrl}${base}/${path}.md): ${description}`);
+      const address = addressOf(path, variant);
+      const url = `${base}/${address}`;
+      const body = siteBody(docs, page, slug, variant, link);
+      await write(join(pagesDir, variant.path, `${address}.md`), sitePage(page, slug, variant, body));
+      await write(join(publicDir, variant.path, `${address}.md`), agentPage(page, variant, named, link));
+
+      // Platforms share pages. Only the links differ then.
+      let original = url;
+      if (platform) {
+        const text = `${path}\n${siteBody(docs, page, slug, variant, (target) => target)}`;
+        original = originals.get(text) ?? url;
+        if (original === url) originals.set(text, url);
+        else copies[url] = original;
+      }
+      const seo = docsSeo(about, original === url && label ? label : undefined, { path: original, title, description });
+      if (original === url) cards.push(seo.card);
+      heads[url] = seo.head;
+      index.push(`- [${title}](${siteUrl}${url}.md): ${description}`);
     }
     index.push("");
 
-    const home = `${base}/${config.sidebar[0]!.pages[0]}`;
+    const home = `${base}/${addressOf(sidebar[0]!.pages[0]!, variant)}`;
     redirects.push([base, home]);
+    if (platform && framework && variant === siblings[0]) redirects.push([`/${slug}/${platform.id}`, home]);
+  }
+
+  // The addresses before the library had platforms, and before this site.
+  for (const framework of config.frameworks) {
+    const variant = variants.find((other) => other.framework === framework)!;
+    const home = `/${slug}/${variant.path}/${addressOf(sidebarOf(docs, variant)[0]!.pages[0]!, variant)}`;
+    const earlier = `/${slug}/${framework}`;
     const old = `/${slug}/latest/docs/${framework}`;
     redirects.push([old, home]);
-    for (const [from, to] of Object.entries(config.redirects))
-      if (has(to)) redirects.push([`${old}/${from}`, `${base}/${to}`]);
+    for (const [from, to] of Object.entries(config.redirects)) {
+      if (!findPage(docs, variant, to)) continue;
+      const url = urlOf(docs, slug, variant, to);
+      redirects.push([`${old}/${from}`, url]);
+      if (!pages.has(from)) redirects.push([`${earlier}/${from}`, url], [`${earlier}/${from}.md`, `${url}.md`]);
+    }
     redirects.push([`${old}/*`, home]);
+    if (!config.platforms) continue;
+    redirects.push([earlier, home]);
+    for (const path of pages.keys()) {
+      if (!findPage(docs, variant, path)) continue;
+      const url = urlOf(docs, slug, variant, path);
+      redirects.push([`${earlier}/${path}`, url], [`${earlier}/${path}.md`, `${url}.md`]);
+    }
   }
 
   summary[slug] = {
     name: ownName(config.name),
     status: config.status,
     repository: config.repository,
-    frameworks: config.frameworks,
-    platforms: config.platforms ?? [],
-    sidebars,
+    platforms: config.platforms?.map(({ id, name }) => ({ id, name })) ?? [],
+    sections,
   };
 }
 
@@ -252,6 +297,7 @@ await write(join(generated, "homes.json"), JSON.stringify(homes));
 await write(join(generated, "setups.json"), JSON.stringify(setups));
 await write(join(generated, "heads.json"), JSON.stringify(heads));
 await write(join(generated, "cards.json"), JSON.stringify(cards));
+await write(join(generated, "copies.json"), JSON.stringify(copies));
 await write(join(generated, "redirects.json"), JSON.stringify(redirects));
 await write(
   join(generated, "snippets.json"),

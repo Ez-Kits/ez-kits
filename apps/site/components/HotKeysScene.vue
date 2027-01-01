@@ -9,7 +9,8 @@ import LibraryIntro from "./LibraryIntro.vue";
 
 /** Leaves out the name and the text, for a page that has its own. */
 defineProps<{ bare?: boolean }>();
-const framework = useFramework(["react", "vue", "solid"]);
+const frameworks: ("react" | "vue" | "solid")[] = ["react", "vue", "solid"];
+const framework = useFramework(frameworks);
 const open = ref(false);
 const pages = [
   { title: "Key sequences", path: "guides/sequences" },
@@ -33,14 +34,14 @@ const pages = [
           <div class="flex items-center justify-between p-2">
             <div v-if="!bare" role="group" aria-label="Framework" class="flex gap-1">
               <button
-                v-for="(name, key) in frameworkNames"
+                v-for="key in frameworks"
                 :key="key"
                 type="button"
                 :aria-pressed="framework === key"
                 class="min-h-11 rounded-xl px-4 text-[15px] font-semibold"
                 :class="framework === key ? 'bg-ink/12' : 'text-soft'"
                 @click="framework = key"
-              >{{ name }}</button>
+              >{{ frameworkNames[key] }}</button>
             </div>
             <span v-else class="pl-3.5 text-[15px] text-soft">{{ frameworkNames[framework] }}</span>
             <CopyButton :text="snippets[framework].code" />

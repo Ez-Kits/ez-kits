@@ -6,7 +6,7 @@ import FeatureText from "./FeatureText.vue";
 import { useDocs } from "./framework";
 
 const props = defineProps<{ slug: string; frameworks: Framework[] }>();
-const { base } = useDocs(props);
+const { framework, base } = useDocs(props);
 
 const demos = [
   { page: "guides/syncing", title: "Lose the connection", text: "Write while sync is stopped, start it, and watch the queue empty." },
@@ -80,7 +80,7 @@ const link = (path: string) => `${base.value}/${path}`;
           ><span class="block text-[20px] leading-snug font-[650]">{{ item.title }}</span><span class="mt-1 block leading-normal text-soft">{{ item.text }}</span></button>
         </div>
         <div>
-          <iframe :key="demo.page" class="live-demo" :title="`Live demo: ${demo.title}`" :src="`/demos${base}/${demo.page}`" loading="lazy" />
+          <iframe :key="demo.page" class="live-demo" :title="`Live demo: ${demo.title}`" :src="`/demos/${slug}/${framework}/${demo.page}`" loading="lazy" />
           <a :href="link(demo.page)" class="mt-2 inline-flex min-h-11 items-center font-[600]">Read the guide with this code</a>
         </div>
       </div>

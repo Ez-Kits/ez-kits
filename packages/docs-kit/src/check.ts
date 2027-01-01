@@ -8,7 +8,8 @@ import {
   parseBody,
   resolvePageLink,
 } from "./render.ts";
-import { frameworkNames, frameworks, platformsOf } from "./schema.ts";
+import { type Framework, frameworkNames, frameworks, platformsOf } from "./schema.ts";
+import { addressOf, findPage, sidebarOf, variantsOf } from "./variants.ts";
 
 /** Reports every problem that would break or weaken the published docs. */
 export async function checkDocs(dir: string): Promise<Problem[]> {
@@ -80,6 +81,20 @@ function checkSidebar({ config, pages }: Docs, problems: Problem[]) {
           line: 1,
           message: `The sidebar group "${group.title}" names the platform ${platform}, which docs.json does not list.`,
         });
+  for (const variant of variantsOf(config)) {
+    const addresses = new Map<string, string>();
+    for (const path of new Set(sidebarOf({ dir: "", config, pages }, variant).flatMap((group) => group.pages))) {
+      const address = addressOf(path, variant);
+      const other = addresses.get(address);
+      if (other)
+        problems.push({
+          file,
+          line: 1,
+          message: `${other} and ${path} have the same address for ${variant.platform!.name}.`,
+        });
+      addresses.set(address, path);
+    }
+  }
   for (const page of pages.values()) {
     if (!listed.includes(page.path))
       problems.push({
@@ -96,8 +111,11 @@ function checkSidebar({ config, pages }: Docs, problems: Problem[]) {
         });
   }
   for (const { title, page } of config.home.highlights) {
-    const missing = config.frameworks.filter(
-      (name) => !pages.get(page)?.frameworks.includes(name),
+    // With platforms, the home page is about the first one.
+    const first = config.platforms?.[0];
+    const shown = !first || config.sidebar.some((group) => group.pages.includes(page) && platformsOf(group, config.platforms).includes(first.id));
+    const missing = (first?.frameworks ?? config.frameworks).filter(
+      (name) => !shown || !pages.get(page)?.frameworks.includes(name),
     );
     if (missing.length > 0)
       problems.push({
@@ -192,12 +210,17 @@ function checkBlocks(page: DocsPage, lines: Line[], report: Report) {
 }
 
 function checkLinks(
-  { pages }: Docs,
+  docs: Docs,
   page: DocsPage,
   lines: Line[],
   linesOf: (path: string) => Line[],
   report: Report,
 ) {
+  const variants = variantsOf(docs.config).filter((variant) =>
+    sidebarOf(docs, variant).some((group) => group.pages.includes(page.path)),
+  );
+  const nameOf = (variant: { platform?: { name: string }; framework?: Framework }) =>
+    variant.framework ? frameworkNames[variant.framework] : variant.platform!.name;
   for (const line of lines) {
     if (line.type !== "text") continue;
     mapLinks(line.text, (target) => {
@@ -216,31 +239,30 @@ function checkLinks(
           report(line.number, `The link to ${target} needs to end in .md.`);
         return target;
       }
-      const other = pages.get(link.path);
-      if (!other) {
+      if (!docs.pages.has(link.path)) {
         report(
           line.number,
           `The link to ${target} goes to a page that does not exist.`,
         );
         return target;
       }
-      for (const name of page.frameworks.filter((name) =>
-        appliesTo(line, name),
-      )) {
-        if (!other.frameworks.includes(name))
-          report(
-            line.number,
-            `The link to ${target} is broken for ${frameworkNames[name]}, which does not have that page.`,
+      // Platforms with the same framework can share a problem.
+      const messages = new Set<string>();
+      for (const variant of variants.filter(({ framework }) => appliesTo(line, framework))) {
+        const other = findPage(docs, variant, link.path);
+        if (!other)
+          messages.add(
+            `The link to ${target} is broken for ${nameOf(variant)}, which does not have that page.`,
           );
         else if (
           link.hash &&
-          !headingIds(linesOf(link.path), name).includes(link.hash.slice(1))
+          !headingIds(linesOf(link.path), other.framework).includes(link.hash.slice(1))
         )
-          report(
-            line.number,
-            `The link to ${target} is broken for ${frameworkNames[name]}: no heading has that id.`,
+          messages.add(
+            `The link to ${target} is broken for ${nameOf(variant)}: no heading has that id.`,
           );
       }
+      for (const message of messages) report(line.number, message);
       return target;
     });
   }

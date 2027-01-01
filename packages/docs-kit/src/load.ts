@@ -7,6 +7,7 @@ import {
   docsConfigSchema,
   type Framework,
   type Frontmatter,
+  platformsOf,
   frontmatterSchema,
 } from "./schema.ts";
 
@@ -98,6 +99,7 @@ export function parsePage(
     return;
   }
 
+  const path = file.replace(/\.md$/, "");
   const parsed = frontmatterSchema.safeParse(data);
   if (!parsed.success) {
     addIssues(problems, file, parsed.error);
@@ -105,13 +107,24 @@ export function parsePage(
   }
 
   return {
-    path: file.replace(/\.md$/, ""),
+    path,
     file,
     frontmatter: parsed.data,
-    frameworks: parsed.data.frameworks ?? config.frameworks,
+    frameworks: parsed.data.frameworks ?? frameworksFor(path, config),
     body: source.slice(match[0].length),
     bodyLine: match[0].split("\n").length,
   };
+}
+
+/** The frameworks of the platforms that list the page, or else of the library. */
+function frameworksFor(path: string, { frameworks, platforms, sidebar }: DocsConfig) {
+  if (!platforms) return frameworks;
+  const ids = sidebar
+    .filter((group) => group.pages.includes(path))
+    .flatMap((group) => platformsOf(group, platforms));
+  return frameworks.filter((name) =>
+    platforms.some((platform) => ids.includes(platform.id) && platform.frameworks?.includes(name)),
+  );
 }
 
 function addIssues(problems: Problem[], file: string, error: z.ZodError) {

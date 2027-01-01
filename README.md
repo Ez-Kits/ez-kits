@@ -26,7 +26,7 @@ pnpm test:lighthouse  # speed, search engine and accessibility scores. Run pnpm 
 
 1. `pnpm sync` reads each library's docs from a branch of the library's own repository.
 2. It checks them, and stops the build at any problem, with the file and line.
-3. It writes one page for each framework, a home page for the library, a plain Markdown copy for agents, `llms.txt`, and redirects from the old addresses.
+3. It writes one page for each platform and framework, a home page for the library, a plain Markdown copy for agents, `llms.txt`, and redirects from the old addresses.
 
 ## Docs in the library's own repository
 
@@ -90,11 +90,11 @@ Add `frameworks: [vue]` at the top of a page that only some frameworks have.
 
 ## Platforms
 
-A library that runs on several platforms, with different code for each, lists them in `docs.json`. A sidebar group names the platforms it is for, and a group without `platforms` is for all of them:
+A library that runs on several platforms, with different code for each, lists them in `docs.json`, in place of `frameworks`. Each platform has its own frameworks, or none, such as iOS. A sidebar group names the platforms it is for, and a group without `platforms` is for all of them:
 
 ```json
 "platforms": [
-  { "id": "web", "name": "Web" },
+  { "id": "web", "name": "Web", "frameworks": ["react", "vue"] },
   { "id": "ios", "name": "iOS" }
 ],
 "sidebar": [
@@ -104,7 +104,20 @@ A library that runs on several platforms, with different code for each, lists th
 ]
 ```
 
-Each docs page then has a switcher above the sidebar, which shows the groups of one platform. The addresses do not change, and search looks at the same platform. The switcher goes to the page with the same last part in its address, such as `ios/accounts` for `guides/accounts`, or else to the first page of the platform's own groups. Two platforms can share a page: name both in one group, or list the page in a group of each.
+The platform comes first in the address, then the framework, if the platform has any. A folder named after the platform is not in the address twice:
+
+| File | Address |
+| --- | --- |
+| `guides/accounts.md` | `/sync/web/react/guides/accounts` and `/sync/web/vue/guides/accounts` |
+| `ios/accounts.md` | `/sync/ios/accounts` |
+| `getting-started/introduction.md` | one for each platform and framework, such as `/sync/ios/getting-started/introduction` |
+
+- **Switchers:** the platform switcher is on every docs page, and the framework switcher where the platform has more than one. They go to the same page, or to the page with the same last part in its address, such as `accounts` for `guides/accounts`, or else to the first page that is about the platform.
+- **Links:** write them between files as usual. A link to a page that the reader's platform does not have goes to the platform that has it.
+- **Code for one framework**, and `:::only`, is left out on a platform without frameworks.
+- **Shared pages:** the copies name the first one as the original for search engines, and the sitemap lists only that one. Search on the site stays on the reader's platform.
+- **Old addresses:** when a library gets platforms, `/sync/react/<page>` leads to the new address.
+- The library's home page is about the first platform, which needs frameworks.
 
 The reader has chosen a platform, so the sidebar need not name it again. Add `sidebarTitle: Accounts` at the top of a page titled "Accounts on iOS". The sidebar and the previous and next links show it. The page itself, search and search engines keep the full title.
 
