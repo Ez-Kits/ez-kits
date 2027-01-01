@@ -39,7 +39,7 @@ Each library needs the secret `EZ_KITS_DEPLOY_HOOK`: the address of a deploy hoo
 
 ### Preview the docs of a pull request
 
-Cloudflare builds this site with the docs of each pull request in a library, and posts a preview link there. Every push that changes `docs/` updates it. The live demos run the released packages, so a page that needs unreleased code gets no preview; `check-library-docs.yml` still checks it.
+Cloudflare builds this site with the docs of each pull request in a library, and posts a preview link there. Every push that changes `docs/` updates it. The live demos run the released packages. A demo that needs a package that is not on npm yet says so, and `check-library-docs.yml` still runs it. When a demo needs unreleased code of a package that is on npm, there is no preview.
 
 The library has its own Worker for this, `ez-kits-sync` for Sync, so nothing reaches ez-kits.org. To set up another library, let Cloudflare's GitHub app read its repository, and connect a new Worker to it with these build settings:
 

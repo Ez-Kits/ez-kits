@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { cp, mkdir, readdir, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, extname, join, posix, relative } from "node:path";
 import {
   type Docs,
@@ -122,6 +122,35 @@ start(mounter(provider), () => import("./demo"));
 `,
   );
   return { library, framework, page: page.path, title: page.frontmatter.title, dir, entry };
+}
+
+/** The Ez Kits packages that the demo of a page needs, and that are not installed. */
+export async function unreleasedPackages(page: DemoPage, library: string): Promise<string[]> {
+  const missing = new Set<string>();
+  const files = new Set([page.entry]);
+  // Follows the imports, because a page also has code that its demo does not run.
+  for (const file of files)
+    for (const [, id] of (await readFile(file, "utf8")).matchAll(/(?:\bfrom|\bimport|\bURL\()\s*\(?\s*["']([^"']+)["']/g)) {
+      const name = /^@ez-kits\/[^/]+/.exec(id!)?.[0];
+      if (name && !existsSync(join(library, "node_modules", name))) missing.add(name);
+      if (!id!.startsWith(".")) continue;
+      const found = ["", ".ts", ".tsx"].map((end) => join(dirname(file), id! + end)).find((path) => extname(path) && existsSync(path));
+      if (found && CODE.has(extname(found).slice(1))) files.add(found);
+    }
+  return [...missing].sort();
+}
+
+/** Puts a note in the place of a demo that cannot run yet. */
+export async function showUnreleased(page: DemoPage, missing: string[]) {
+  const hint = `This demo runs once ${missing.join(" and ")} is on npm.`;
+  await writeFile(
+    page.entry,
+    `import { start } from "ez-demo";
+
+const tab = { title: "Not released yet", hint: ${JSON.stringify(hint)}, run() {} };
+start(() => () => {}, async () => ({ default: { tabs: [tab] } }));
+`,
+  );
 }
 
 async function writeSection(page: DocsPage, section: Section, dir: string, css: Map<string, string>) {

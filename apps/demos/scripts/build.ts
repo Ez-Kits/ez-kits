@@ -17,7 +17,7 @@ import { hasDemo, loadDocs } from "@ez-kits/docs-kit";
 import { build, type Plugin } from "vite";
 import { libraries } from "../../site/libraries.ts";
 import { docsFolder } from "../../site/scripts/docs-folder.ts";
-import { type DemoPage, publicPath, writePage } from "./write-pages.ts";
+import { type DemoPage, publicPath, showUnreleased, unreleasedPackages, writePage } from "./write-pages.ts";
 
 const home = fileURLToPath(new URL("..", import.meta.url));
 const site = join(home, "../site");
@@ -77,6 +77,15 @@ for (const library of libraries) {
       );
   }
 }
+
+// A preview of new docs has the released packages only. It shows the page, and says what is missing.
+if (process.env.WORKERS_CI && process.env.EZ_DOCS)
+  for (const page of pages) {
+    const missing = await unreleasedPackages(page, join(home, "libraries", page.library));
+    if (missing.length === 0) continue;
+    await showUnreleased(page, missing);
+    console.log(`${page.library} ${page.page} (${page.framework}), no demo without ${missing.join(", ")}`);
+  }
 
 /** React's JSX needs nothing, but Solid compiles its own. */
 const solid: Plugin = {
