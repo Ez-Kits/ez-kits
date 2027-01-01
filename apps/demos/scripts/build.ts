@@ -10,12 +10,14 @@ import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { transformAsync } from "@babel/core";
+import { transform as compileSolid } from "@solidjs/compiler";
+import { svelte } from "@sveltejs/vite-plugin-svelte";
 import vue from "@vitejs/plugin-vue";
 import { hasDemo, loadDocs } from "@ez-kits/docs-kit";
 import { build, type Plugin } from "vite";
 import { libraries } from "../../site/libraries.ts";
 import { docsFolder } from "../../site/scripts/docs-folder.ts";
-import { type DemoPage, publicPath, writePage } from "./write-pages.ts";
+import { type DemoPage, publicPath, showUnreleased, unreleasedPackages, writePage } from "./write-pages.ts";
 
 const home = fileURLToPath(new URL("..", import.meta.url));
 const site = join(home, "../site");
@@ -24,6 +26,13 @@ const chosen = process.argv.slice(2);
 const pages: DemoPage[] = [];
 /** Modules that a browser does not have, and what stands in for them. */
 const standIns = new Map<string, string>();
+
+/** Solid 2 has another compiler than Solid 1. Each library says which one its demos use. */
+const solid2 = new Set<string>();
+for (const { slug } of libraries) {
+  const manifest = JSON.parse(await readFile(join(home, "libraries", slug, "package.json"), "utf8"));
+  if (/^\D*2/.test(manifest.dependencies?.["solid-js"] ?? "")) solid2.add(slug);
+}
 
 for (const library of libraries) {
   const { slug } = library;
@@ -56,16 +65,39 @@ for (const library of libraries) {
   for (const page of docs.pages.values()) {
     if (!hasDemo(docs, page)) continue;
     for (const framework of page.frameworks)
-      pages.push(await writePage(docs, slug, page, framework, out));
+      pages.push(
+        await writePage(
+          docs,
+          slug,
+          page,
+          framework,
+          out,
+          framework === "solid" && solid2.has(slug) ? "solid-2" : framework,
+        ),
+      );
   }
 }
+
+// A preview of new docs has the released packages only. It shows the page, and says what is missing.
+if (process.env.WORKERS_CI && process.env.EZ_DOCS)
+  for (const page of pages) {
+    const missing = await unreleasedPackages(page, join(home, "libraries", page.library));
+    if (missing.length === 0) continue;
+    await showUnreleased(page, missing);
+    console.log(`${page.library} ${page.page} (${page.framework}), no demo without ${missing.join(", ")}`);
+  }
 
 /** React's JSX needs nothing, but Solid compiles its own. */
 const solid: Plugin = {
   name: "solid",
   enforce: "pre",
   async transform(code, id) {
-    if (!/\/solid\/.*\.tsx$|\bsolid\.tsx$/.test(id)) return;
+    if (!/\/solid\/.*\.tsx$|\bsolid(-2)?\.tsx$/.test(id)) return;
+    if (solid2.has(/\/libraries\/([^/]+)\//.exec(id)?.[1] ?? "")) {
+      // Vite takes the types out.
+      const { code: compiled } = compileSolid(code, { filename: id });
+      return { code: compiled, map: null };
+    }
     const result = await transformAsync(code, {
       cwd: home,
       filename: id,
@@ -107,8 +139,8 @@ const result = await build({
   root: home,
   logLevel: "warn",
   publicDir: false,
-  resolve: { extensions: [".ts", ".tsx", ".vue", ".mjs", ".js", ".json"] },
-  plugins: [files, solid, vue()],
+  resolve: { extensions: [".ts", ".tsx", ".vue", ".svelte", ".mjs", ".js", ".json"] },
+  plugins: [files, solid, vue(), svelte({ configFile: false })],
   define: { "process.env.NODE_ENV": '"production"' },
   worker: { format: "es", plugins: () => [files] },
   build: {
@@ -169,7 +201,7 @@ for (const page of pages) {
   for (const entry of await readdir(page.dir, { recursive: true, withFileTypes: true })) {
     const file = join(entry.parentPath, entry.name);
     const section = relative(page.dir, file).split(/[\\/]/)[0]!;
-    if (!entry.isFile() || !/\.(tsx?|vue)$/.test(file) || used.has(file)) continue;
+    if (!entry.isFile() || !/\.(tsx?|vue|svelte)$/.test(file) || used.has(file)) continue;
     if (section.startsWith("_") || dirname(file) === page.dir) continue;
     const [, from] = /^\/\/ (\S+):\d+\n/.exec(await readFile(file, "utf8")) ?? [];
     if (from === `${page.page}.md`)
