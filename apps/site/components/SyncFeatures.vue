@@ -56,7 +56,7 @@ const troubles = [
   ["The network drops halfway", "The write stays in the queue, and goes again later.", "getting-started/concepts#the-guarantees"],
   ["The server says no", "That record waits, your app hears about it, and everything else keeps syncing.", "guides/rejected-writes"],
   ["Two people edit the same record", "Your rule decides: the last one, the server, or a merge of both.", "guides/conflict-resolution"],
-  ["Someone else signs in", "Each user gets a database of their own, so nothing mixes.", "guides/accounts"],
+  ["Someone else signs in", "Each user gets a database of their own, so nothing mixes.", "guides/syncing#sign-in-and-sign-out"],
 ] as const;
 const link = (path: string) => `${base.value}/${path}`;
 </script>
