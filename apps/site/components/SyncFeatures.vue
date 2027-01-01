@@ -47,7 +47,7 @@ const parts = {
 type Option = { name: string; packages: readonly string[]; note?: string; page?: string };
 const chosen = ref<Record<keyof typeof parts, string>>({ orm: "drizzle", engine: "wasm", backend: "firestore" });
 const option = (part: keyof typeof parts) => (parts[part].options as Record<string, Option>)[chosen.value[part]]!;
-const packages = computed(() => ["@ez-kits/sync-client-core", "@ez-kits/sync-client-react", ...option("orm").packages, ...option("engine").packages, ...option("backend").packages]);
+const packages = computed(() => ["@ez-kits/sync-client-core", `@ez-kits/sync-client-${framework.value}`, ...option("orm").packages, ...option("engine").packages, ...option("backend").packages]);
 const command = computed(() => `npm i ${packages.value.join(" ")}`);
 
 const troubles = [
@@ -56,7 +56,7 @@ const troubles = [
   ["The network drops halfway", "The write stays in the queue, and goes again later.", "getting-started/concepts#the-guarantees"],
   ["The server says no", "That record waits, your app hears about it, and everything else keeps syncing.", "guides/rejected-writes"],
   ["Two people edit the same record", "Your rule decides: the last one, the server, or a merge of both.", "guides/conflict-resolution"],
-  ["Someone else signs in", "Each user gets a database of their own, so nothing mixes.", "guides/react#one-client-per-user"],
+  ["Someone else signs in", "Each user gets a database of their own, so nothing mixes.", "guides/accounts"],
 ] as const;
 const link = (path: string) => `${base.value}/${path}`;
 </script>

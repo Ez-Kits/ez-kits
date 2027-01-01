@@ -40,13 +40,23 @@ async function useReleased(): Promise<boolean> {
 
 async function usePacked(folder: string): Promise<boolean> {
   const lines: string[] = [];
+  const packages = new Map<string, string>();
   for (const entry of await readdir(folder)) {
     if (!entry.endsWith(".tgz")) continue;
     const file = join(folder, entry);
     const manifest = execFileSync("tar", ["-xOzf", file, "package/package.json"], { encoding: "utf8" });
     const { name } = JSON.parse(manifest) as { name: string };
     console.log(`${name} from ${entry}`);
+    packages.set(name, file);
     lines.push(`  "${name}": "file:${file}"\n`);
+  }
+  // A package that is not on npm yet cannot be in the lockfile, so only this check has it.
+  const slug = process.env.EZ_DOCS?.split("=")[0];
+  if (slug) {
+    const file = join(root, "apps/demos/libraries", slug, "package.json");
+    const manifest = JSON.parse(await readFile(file, "utf8")) as { dependencies: Record<string, string> };
+    for (const [name, packed] of packages) manifest.dependencies[name] ??= `file:${packed}`;
+    await writeFile(file, `${JSON.stringify(manifest, null, 2)}\n`);
   }
   if (lines.length === 0) throw new Error(`${folder} has no packed packages.`);
   await appendFile(join(root, "pnpm-workspace.yaml"), `overrides:\n${lines.join("")}`);

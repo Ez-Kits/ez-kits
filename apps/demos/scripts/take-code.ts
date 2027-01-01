@@ -14,7 +14,7 @@ import { parseSync } from "vite";
  */
 export function toModule(block: Block): string {
   const { code } = block;
-  if (block.language === "vue") return code;
+  if (block.language === "vue" || block.language === "svelte") return code;
   const parse = (text: string) => {
     const result = parseSync(`block.${block.language}`, text);
     return result.errors.length === 0 ? result.program.body : undefined;

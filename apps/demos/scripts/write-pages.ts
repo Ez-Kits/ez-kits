@@ -11,7 +11,7 @@ import {
 } from "@ez-kits/docs-kit";
 import { toModule } from "./take-code.ts";
 
-const CODE = new Set(["ts", "tsx", "js", "jsx", "vue"]);
+const CODE = new Set(["ts", "tsx", "js", "jsx", "vue", "svelte"]);
 /** Where a block without a file name goes, next to the files it imports. */
 const UNNAMED = "src/example";
 
@@ -45,6 +45,7 @@ export async function writePage(
   page: DocsPage,
   framework: Framework,
   out: string,
+  mount: string = framework,
 ): Promise<DemoPage> {
   const dir = join(out, framework, page.path);
   const demo = join(docs.dir, "demos", page.path);
@@ -102,7 +103,7 @@ export async function writePage(
     const own = new Set([...folder.own.keys()].map(importPath));
     for (const [name, [path, target]] of all) {
       if (own.has(name)) continue;
-      await write(join(folder.dir, path.replace(/\.vue$/, ".vue.ts")), again(join(folder.dir, path), target));
+      await write(join(folder.dir, path.replace(/\.(vue|svelte)$/, "$&.ts")), again(join(folder.dir, path), target));
     }
   }
 
@@ -114,7 +115,7 @@ export async function writePage(
   await write(
     entry,
     `import { start } from "ez-demo";
-import { mounter } from "${up}/_mount/${framework}";
+import { mounter } from "${up}/_mount/${mount}";
 ${provider ? `import provider from "${up}/_docs/${provider.slice(6)}";` : "const provider = undefined;"}
 
 start(mounter(provider), () => import("./demo"));
@@ -145,7 +146,7 @@ async function writeSection(page: DocsPage, section: Section, dir: string, css: 
       continue;
     }
     const file = join(dir, path);
-    await write(file, `${block.language === "vue" ? "" : `// ${page.file}:${block.line}\n`}${code}`);
+    await write(file, `${block.language === "vue" || block.language === "svelte" ? "" : `// ${page.file}:${block.line}\n`}${code}`);
     own.set(path, file);
   }
   return own;
