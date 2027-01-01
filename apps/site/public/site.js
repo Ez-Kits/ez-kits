@@ -15,16 +15,14 @@ const set = (key, value) => {
   }
 };
 
-const framework = document.querySelector("[data-framework]")?.dataset.framework;
+const { framework, platform } = document.querySelector("[data-framework], [data-platform]")?.dataset ?? {};
 if (framework) set("ez-framework", framework);
+if (platform) set("ez-platform", platform);
 
-const platformPage = document.querySelector("[data-own-platforms]");
-if (platformPage) {
-  const own = platformPage.dataset.ownPlatforms.split(" ");
-  const everywhere = own.length === platformPage.querySelectorAll("a[data-platform]").length;
-  window.showPlatform(platformPage.dataset.platform);
-  // A page that every platform has says nothing about the reader's own.
-  if (!everywhere) set("ez-platform", platformPage.dataset.platform);
+// A page that is the same for every framework leads to the reader's own.
+for (const link of document.querySelectorAll("a[data-places]")) {
+  const own = JSON.parse(link.dataset.places)[get("ez-framework")];
+  if (own) link.href = own;
 }
 
 const dialog = document.querySelector(".search-dialog");
@@ -50,13 +48,11 @@ function say(text) {
   results.replaceChildren(message);
 }
 
-function searchFilters() {
-  const platform = platformPage?.dataset.platform ?? get("ez-platform");
-  return {
-    framework: framework ?? get("ez-framework") ?? "react",
-    ...(platform && { platform: { any: [platform, "all"] } }),
-  };
-}
+/** The pages of one platform, since they share many. The first one's, until the reader has chosen. */
+const filters = () => ({
+  framework: framework ?? get("ez-framework") ?? "react",
+  platform: { any: [platform ?? get("ez-platform") ?? "first", "all"] },
+});
 
 async function search() {
   const query = input.value.trim();
@@ -64,7 +60,7 @@ async function search() {
   if (!query) return results.replaceChildren();
   const found = await pagefind.debouncedSearch(
     query,
-    { filters: searchFilters() },
+    { filters: filters() },
     120,
   );
   // Null means that a newer search has started.
@@ -127,18 +123,7 @@ document.addEventListener("click", (event) => {
     set("ez-theme", theme);
   }
   const choices = document.querySelector("details.platforms[open]");
-  const chosen = event.target.closest("a[data-platform]");
-  if (chosen && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
-    set("ez-platform", chosen.dataset.platform);
-    choices.open = false;
-    // This platform has the page too, so only the menu changes.
-    if (chosen.pathname === location.pathname) {
-      event.preventDefault();
-      window.showPlatform(chosen.dataset.platform);
-      choices.querySelector("summary").focus();
-      return;
-    }
-  } else if (choices && !choices.contains(event.target)) choices.open = false;
+  if (choices && !choices.contains(event.target)) choices.open = false;
   const opener = event.target.closest("[data-opens]");
   const panel = document.querySelector(".panel.open");
   if (opener) {

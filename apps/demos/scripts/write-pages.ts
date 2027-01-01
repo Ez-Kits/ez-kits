@@ -53,7 +53,7 @@ export async function writePage(
   for (const entry of await readdir(demo)) {
     if (["files", "sections", "test.ts"].includes(entry)) continue;
     // name.react.tsx is what the demo imports as "./name" for React.
-    const [, name, only, extension] = /^(.+)\.(react|vue|solid)(\.tsx?)$/.exec(entry) ?? [];
+    const [, name, only, extension] = /^(.+)\.(react|vue|svelte|solid)(\.tsx?)$/.exec(entry) ?? [];
     if (only && only !== framework) continue;
     await cp(join(demo, entry), join(dir, only ? `${name}${extension}` : entry), { recursive: true });
   }

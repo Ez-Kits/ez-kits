@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { checkDocs, loadDocs, pageSections, renderPage } from "../src/index.ts";
+import { addressOf, checkDocs, findPage, loadDocs, pageSections, renderPage, variantsOf } from "../src/index.ts";
 
 const config = {
   name: "Demo",
@@ -53,7 +53,7 @@ async function render(
   return renderPage(result.docs!.pages.get("guides/a")!, {
     framework,
     target,
-    base: `/demo/${framework}`,
+    link: (path) => `/demo/${framework}/${path}`,
   });
 }
 
@@ -160,9 +160,9 @@ test("reports sidebar, redirect and frontmatter problems", async () => {
 
 test("reports blocks that never end and unknown frameworks", async () => {
   const found = await messages({
-    "guides/a.md": `${head}:::only{svelte}\nHi\n\`\`\`ts\ncode\n`,
+    "guides/a.md": `${head}:::only{angular}\nHi\n\`\`\`ts\ncode\n`,
   });
-  assert.ok(found.some((text) => text.includes('Unknown framework "svelte"')));
+  assert.ok(found.some((text) => text.includes('Unknown framework "angular"')));
   assert.ok(found.some((text) => text.includes("code block never ends")));
   assert.ok(found.some((text) => text.includes("::: block never ends")));
 });
@@ -216,18 +216,58 @@ test("code is grouped by heading and framework", async () => {
 
 test("sidebar groups belong to platforms that exist, and list a page once for each", async () => {
   const files = { "guides/a.md": `${head}Hi\n`, "guides/b.md": `${head}Hi\n` };
-  const platforms = [{ id: "web", name: "Web" }, { id: "ios", name: "iOS" }];
+  const platforms = [{ id: "web", name: "Web", frameworks: ["react"] }, { id: "ios", name: "iOS" }];
+  const frameworks = undefined;
   const shared = { title: "Start", pages: ["guides/a"] };
   const web = { title: "Guides", platforms: ["web"], pages: ["guides/b"] };
   const ios = { title: "Guides", platforms: ["ios"], pages: ["guides/b"] };
-  assert.deepEqual(await messages(files, { platforms, sidebar: [shared, web, ios] }), []);
-  assert.deepEqual(await messages(files, { platforms, sidebar: [shared, web, { ...ios, pages: ["guides/a"] }] }), [
+  assert.deepEqual(await messages(files, { frameworks, platforms, sidebar: [shared, web, ios] }), []);
+  assert.deepEqual(await messages(files, { frameworks, platforms, sidebar: [shared, web, { ...ios, pages: ["guides/a"] }] }), [
     "docs.json:1 The sidebar lists guides/a more than once for ios.",
   ]);
-  assert.deepEqual(await messages(files, { platforms, sidebar: [shared, web] }), [
+  assert.deepEqual(await messages(files, { frameworks, platforms, sidebar: [shared, web] }), [
     "docs.json:1 No sidebar group is for the platform ios.",
   ]);
   assert.deepEqual(await messages(files, { sidebar: [shared, web] }), [
     'docs.json:1 The sidebar group "Guides" names the platform web, which docs.json does not list.',
+  ]);
+});
+
+test("each platform has its own frameworks and addresses", async () => {
+  const platforms = [
+    { id: "web", name: "Web", frameworks: ["react", "svelte"] },
+    { id: "ios", name: "iOS" },
+  ];
+  const files: Record<string, string> = {
+    "start.md": `${head}[a](guides/a.md) [b](ios/b.md)\n`,
+    "guides/a.md": `${head}[b](../ios/b.md#here)\n`,
+    "ios/b.md": `${head}## Here\n\n[a](../guides/a.md)\n`,
+  };
+  const sidebar = [
+    { title: "Start", pages: ["start"] },
+    { title: "Guides", platforms: ["web"], pages: ["guides/a"] },
+    { title: "Guides", platforms: ["ios"], pages: ["ios/b"] },
+  ];
+  const extra = { frameworks: undefined, platforms, sidebar };
+  assert.deepEqual(await messages(files, extra), []);
+
+  const loaded = (await loadDocs(await docs(files, extra))).docs!;
+  const variants = variantsOf(loaded.config);
+  assert.deepEqual(variants.map(({ path }) => path), ["web/react", "web/svelte", "ios"]);
+  const [react, svelte, ios] = variants;
+  assert.deepEqual(loaded.pages.get("ios/b")!.frameworks, []);
+  assert.equal(addressOf("ios/b", ios!), "b");
+  assert.equal(addressOf("ios/b", svelte!), "ios/b");
+  assert.equal(findPage(loaded, svelte!, "start"), svelte);
+  assert.equal(findPage(loaded, svelte!, "ios/b")!.path, "ios");
+  assert.equal(findPage(loaded, ios!, "guides/a")!.path, react!.path);
+
+  files["b.md"] = `${head}Hi\n`;
+  assert.deepEqual(
+    await messages(files, { ...extra, sidebar: [...sidebar, { title: "More", platforms: ["ios"], pages: ["b"] }] }),
+    ["docs.json:1 ios/b and b have the same address for iOS."],
+  );
+  assert.deepEqual(await messages(files, { platforms, sidebar }), [
+    "docs.json:1 frameworks: Move the frameworks into the platforms that they are for.",
   ]);
 });

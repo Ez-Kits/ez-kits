@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // A picture of what Ez Sync does. It does not run the library.
 import { computed, onBeforeUnmount, ref } from "vue";
+import { startOf } from "./framework";
 import LibraryIntro from "./LibraryIntro.vue";
 import StarMap from "./StarMap.vue";
 
@@ -44,7 +45,7 @@ onBeforeUnmount(() => clearTimeout(timer));
     <LibraryIntro
       v-if="!bare"
       name="Sync"
-      href="/sync/react/getting-started/introduction"
+      :href="startOf('sync')"
       link="Read the Sync docs"
     >A local-first sync engine. Your app works offline, then catches up.</LibraryIntro>
     <div class="flex flex-wrap gap-2.5 pb-1">
